@@ -3,7 +3,7 @@
 (() => {
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
-  const VERSION = '2.1';
+  const VERSION = '2.2';
 
   /* ---------- Storage (prefixed: every tool shares bgriffie.github.io) ---------- */
   const KEY = 'phosphor-os:data:';
@@ -50,7 +50,7 @@
 
   /* ---------- Tiles ---------- */
   // Built-in apps: OS pages, or Floyd's other tools bundled under apps/<id>/ and run in a full-screen frame
-  const APPS = { phone: ['Phone', '/phone'], notes: ['Notes', '/notes'], calc: ['Calculator', '/calc'], settings: ['Settings', '/settings'], music: ['Spotify', '/music'], lights: ['Lights', null, 'apps/lights/', false], pc: ['PC', null, 'apps/pc/', false], tv: ['TV', null, 'apps/tv/', false], watch: ['What to Watch', null, 'apps/watch/'], home: ['Home Map', null, 'apps/home/', false], chores: ['Chores', null, 'apps/chores/'], table: ['Game Table', '/table'],
+  const APPS = { phone: ['Phone', '/phone'], notes: ['Notes', '/notes'], calc: ['Calculator', '/calc'], settings: ['Settings', '/settings'], music: ['Spotify', '/music'], lights: ['Lights', null, 'apps/lights/', false], pc: ['PC', null, 'apps/pc/', false], tv: ['TV', null, 'apps/tv/', false], watch: ['What to Watch', null, 'apps/watch/'], home: ['Home Map', null, 'apps/home/', false], chores: ['Chores', null, 'apps/chores/'], spelunkr: ['Spelunkr', null, 'https://spelunkr.tv/', false], table: ['Game Table', '/table'],
     arcade: ['Arcade', null, 'apps/arcade/'], workout: ['Workout Log', null, 'apps/workout/'], kitchen: ['Kitchen Log', null, 'apps/kitchen/'] };
   const DEFAULT_TILES = () => [
     ['Phone', 'phone', 'app', 'phone'],
@@ -66,6 +66,7 @@
     ['Watch', 'film', 'app', 'watch'],
     ['Map', 'house', 'app', 'home'],
     ['Chores', 'chores', 'app', 'chores'],
+    ['Spelunkr', 'tv', 'app', 'spelunkr'],
     ['Table', 'dice', 'app', 'table'],
     ['Notes', 'note', 'app', 'notes'],
     ['Arcade', 'game', 'app', 'arcade'],
@@ -137,6 +138,14 @@
       tiles.splice(i < 0 ? tiles.length : i + 1, 0, { id: uid(), label: 'Chores', glyph: 'chores', kind: 'app', target: 'chores' });
     }
     save('mig-chores', true);
+  }
+  // v2.2: Spelunkr (spelunkr.tv: synced channels of vintage Internet Archive TV), once, after Chores
+  if (!load('mig-spelunkr', false)) {
+    if (!tiles.some(t => t.kind === 'app' && t.target === 'spelunkr')) {
+      const i = tiles.findIndex(t => t.kind === 'app' && t.target === 'chores');
+      tiles.splice(i < 0 ? tiles.length : i + 1, 0, { id: uid(), label: 'Spelunkr', glyph: 'tv', kind: 'app', target: 'spelunkr' });
+    }
+    save('mig-spelunkr', true);
   }
   // v2.1: a Table tile (the projector game table, served by the relay on the home network), once, after Chores
   if (!load('mig-table', false)) {
@@ -709,7 +718,7 @@
     frame = document.createElement('iframe');
     frame.className = 'app-frame'; frame.title = a[0]; frame.allow = 'web-share; clipboard-write';
     const last = route || (a[3] === false ? '/' : load(routeKey(id), '/'));   // some apps always open on their first page
-    frame.src = a[2] + '#' + (typeof last === 'string' && last.startsWith('/') ? last : '/');
+    frame.src = /^https?:/.test(a[2]) ? a[2] : a[2] + '#' + (typeof last === 'string' && last.startsWith('/') ? last : '/');
     $('.screen').appendChild(frame); $('.screen').classList.add('has-frame'); frameId = id;
     frame.addEventListener('load', () => { frame.classList.add('is-ready'); try { frame.contentWindow.focus(); } catch {} renderKeys(); });
     renderKeys();
