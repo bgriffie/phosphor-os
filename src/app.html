@@ -297,6 +297,19 @@
     .ch { min-height: 58px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface-1); color: var(--text-dim);
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: inherit; font-size: 11px; font-weight: 700;
       text-transform: uppercase; letter-spacing: .06em; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; padding: 0; }
+    .rt { display: flex; flex-direction: column; gap: var(--sp-2); }
+    .rt-line { display: flex; gap: 8px; align-items: baseline; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+    .rt-line b { color: var(--text); } .rt-line span { color: var(--text-dim); }
+    #rt-title { font-size: 13px; color: var(--text); min-height: 1.3em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #rt-screen { position: relative; aspect-ratio: 4 / 3; background: #000; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); overflow: hidden; flex: none; }
+    #rt-video { width: 100%; height: 100%; object-fit: contain; display: block; filter: sepia(.25) contrast(1.1); }
+    #rt-static { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255,255,255,.08) 0 1px, transparent 1px 3px), radial-gradient(circle, #333, #000);
+      animation: rtn .15s steps(2) infinite; } #rt-static[hidden] { display: none; }
+    @keyframes rtn { 50% { background-position: 0 2px, 0 0; opacity: .8; } }
+    #rt-msg { font-size: 12px; color: var(--text-dim); min-height: 1.2em; }
+    .rt-chans { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); }
+    .rt-chans .ch small { font-size: 10px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--text-faint); }
+    .rt-chans .ch[aria-current="true"] { color: var(--text); border-color: var(--text); }
     .ch svg { width: 22px; height: 22px; flex: none; }
     .ch:active { background: var(--surface-3); }
     .rm-b { border: 1px solid var(--line-strong); background: var(--surface-1); color: var(--text); display: inline-flex; align-items: center; justify-content: center;
@@ -350,7 +363,7 @@
   <main class="app">
     <header class="app-header">
       <h1 class="app-title" data-view-title>phosphor.os</h1>
-      <span class="app-meta">v2.3</span>
+      <span class="app-meta">v2.4</span>
     </header>
     <div class="screen-slot">
     <div class="screen">
@@ -452,6 +465,22 @@
         <div class="menu" id="mu-devices"></div>
         <button class="btn btn-ghost btn-block" id="mu-dev-refresh" style="margin-top:var(--sp-4)">Refresh</button>
         <p class="menu-note">Your iPhone only shows here after Spotify has played something on it recently. Open Spotify, start any song, come back and tap Refresh.</p>
+      </section>
+
+      <!-- ===== Retro TV (public-domain Internet Archive channels) ===== -->
+      <section class="view" data-route="/retro" data-title="Retro TV">
+        <div class="rt">
+          <div class="rt-line"><b id="rt-num">CH</b><span id="rt-name"></span></div>
+          <div id="rt-title"></div>
+          <div id="rt-screen"><video id="rt-video" playsinline webkit-playsinline preload="auto"></video><div id="rt-static"></div></div>
+          <div id="rt-msg"></div>
+          <div class="rt-chans">
+            <button class="ch" id="rt-down" aria-label="Channel down"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+            <button class="ch" id="rt-up" aria-label="Channel up"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+            <span></span>
+          </div>
+          <div class="rt-chans" id="rt-chans"></div>
+        </div>
       </section>
 
       <!-- ===== Game Table (projector table on the PC, through the relay) ===== -->
@@ -653,7 +682,7 @@
         <div class="menu-group">
           <span class="label">About</span>
           <div class="menu">
-            <a class="menu-item" href="#/settings/about"><span class="mi-label">About</span><span class="mi-value">v2.3</span></a>
+            <a class="menu-item" href="#/settings/about"><span class="mi-label">About</span><span class="mi-value">v2.4</span></a>
           </div>
         </div>
       </section>
@@ -704,7 +733,7 @@
 
       <section class="view" data-route="/settings/about" data-title="About">
         <section class="panel" data-title="phosphor.os">
-          <div class="kv"><span>Version</span><span>2.3</span></div>
+          <div class="kv"><span>Version</span><span>2.4</span></div>
           <div class="kv"><span>Works offline</span><span class="t-accent">Yes</span></div>
           <div class="kv"><span>Storage</span><span>This phone</span></div>
         </section>

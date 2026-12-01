@@ -9,7 +9,7 @@ T = '/mnt/project-files/tools/'
 APPS = {'arcade': 'phosphor-arcade', 'workout': 'gymlog', 'kitchen': 'kitchen-log', 'lights': 'kasa-lights', 'pc': 'pc-remote', 'tv': 'phosphor-tv', 'watch': 'what-to-watch', 'home': 'home-map', 'chores': 'chores'}
 
 h = open('src/app.html').read()
-h = h.replace('/*@@PHOSPHOR_CSS@@*/', open(B + 'phosphor.css').read()).replace('/*@@PHOSPHOR_JS@@*/', open(B + 'phosphor.js').read()).replace('/*@@APP_JS@@*/', open(T + 'chores/src/due.js').read() + '\n' + open('src/music.js').read() + '\n' + open('src/app.js').read())
+h = h.replace('/*@@PHOSPHOR_CSS@@*/', open(B + 'phosphor.css').read()).replace('/*@@PHOSPHOR_JS@@*/', open(B + 'phosphor.js').read()).replace('/*@@APP_JS@@*/', open(T + 'chores/src/due.js').read() + '\n' + open('src/music.js').read() + '\n' + open('src/app.js').read() + '\n' + open('src/retro.js').read())
 open('index.html', 'w').write(h)
 print('index.html', len(h))
 
