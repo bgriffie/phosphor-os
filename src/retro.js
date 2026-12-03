@@ -22,11 +22,14 @@
     ['Mr. Bean', 'UCkAGrHCLFmlK3H2kd6isipg'], ['Fairly OddParents', 'UCA8OH52te7LLg_O9T7lZFEA'],
     ['Ben 10', 'UCoWgc1mqe-bcfb_lem7EyOg'],
   ];
+  const SEARCH = [['The X-Files', 'title:("x-files" OR "x files")'], ['Scooby-Doo', 'title:(scooby)'], ['Adult Swim', '"adult swim"']];
   const CHANNELS = [];
   function rebuild() {
     CHANNELS.length = 0; BASE.forEach(c => CHANNELS.push(c));
     YT.forEach(([name, id], i) => CHANNELS.push({ n: 7 + i, name, yt: 'UU' + id.slice(2) }));
-    load('yt', []).forEach((c, i) => CHANNELS.push({ n: 20 + i, name: c.name, yt: c.list, mine: true }));
+    // v2.8: like Spelunkr, channels can be any Internet Archive search, not only its public-domain collections
+    SEARCH.forEach(([name, q], i) => CHANNELS.push({ n: 18 + i, name, q }));
+    load('yt', []).forEach((c, i) => CHANNELS.push(c.q ? { n: 30 + i, name: c.name, q: c.q, mine: true, key: c.q } : { n: 30 + i, name: c.name, yt: c.list, mine: true, key: c.list }));
   }
   function ytList(link) {
     const m = /[?&]list=([\w-]{10,})/.exec(link); if (m) return m[1];
@@ -137,14 +140,17 @@
     $('#rt-add').addEventListener('click', () => { const f = $('#rt-form'); f.hidden = !f.hidden; if (!f.hidden) $('#rt-link').focus(); });
     $('#rt-form').addEventListener('submit', e => {
       e.preventDefault();
-      const list = ytList($('#rt-link').value.trim()), name = $('#rt-cname').value.trim();
-      if (!list) { setText('#rt-msg', 'Paste a playlist link (it has "list=" in it).'); return; }
-      const all = load('yt', []); all.push({ name: name || 'My channel ' + (all.length + 1), list }); save('yt', all);
+      const raw = $('#rt-link').value.trim(), list = ytList(raw), name = $('#rt-cname').value.trim();
+      if (!raw) return;
+      if (!list && /^https?:/i.test(raw)) { setText('#rt-msg', 'Paste a playlist link (it has "list=" in it), or type a show name.'); return; }
+      const all = load('yt', []);
+      all.push(list ? { name: name || 'My channel ' + (all.length + 1), list } : { name: name || raw, q: 'title:(' + raw.replace(/[()":]/g, ' ') + ')' });
+      save('yt', all);
       $('#rt-form').reset(); $('#rt-form').hidden = true; rebuild(); tune(CHANNELS.length - 1);
     });
     $('#rt-del').addEventListener('click', () => {
       const c = CHANNELS[ch]; if (!c || !c.mine) return;
-      save('yt', load('yt', []).filter(x => x.list !== c.yt)); rebuild(); tune(0);
+      save('yt', load('yt', []).filter(x => (x.q || x.list) !== c.key)); rebuild(); tune(0);
     });
     $('#rt-chans').addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (b) tune(+b.dataset.ch); });
     $('#rt-up').addEventListener('click', () => tune(ch + 1));
