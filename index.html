@@ -1039,7 +1039,7 @@ dialog.sheet.dropdown::backdrop { background: rgba(20, 17, 12, .35); }
     #rt-bug b { font-size: 26px; } #rt-bug span { font-size: 12px; }
     #rt-bug[hidden], #rt-tap[hidden], #rt-next[hidden], #rt-osd[hidden], #rt-del[hidden], .rt-form[hidden] { display: none; }
     #rt-next { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 10px;
-      background: radial-gradient(circle, #2440d0, #08104a); } #rt-next small { color: var(--rt-y); font-size: 12px; text-transform: uppercase; } #rt-next b { font-size: 18px; }
+      background: radial-gradient(circle, #2440d0, #08104a); } #rt-next small { color: var(--rt-y); font-size: 12px; text-transform: uppercase; } #rt-next b { font-size: 18px; } #rt-next em { font-style: normal; font-size: 14px; color: var(--rt-y); }
     #rt-tap { position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); background: rgba(0,0,0,.7); border: 2px solid var(--rt-y); color: var(--rt-y); padding: 6px 12px; font-size: 12px; text-transform: uppercase; border-radius: 4px; }
     #rt-osd { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 10px; padding: 12px; background: linear-gradient(transparent, rgba(0,0,0,.75)); }
     #rt-osd button { display: flex; align-items: center; gap: 6px; background: rgba(20,40,170,.85); border: 2px solid var(--rt-line); border-radius: 6px; padding: 8px 14px; font-size: 13px; text-transform: uppercase; }
@@ -1064,15 +1064,9 @@ dialog.sheet.dropdown::backdrop { background: rgba(20, 17, 12, .35); }
     .rt-row[aria-current="true"] > b i { color: #b00000; }
     .rt-ticker { flex: none; overflow: hidden; white-space: nowrap; background: #000; color: var(--rt-y); font-size: 12px; padding: 3px 0; border-top: 2px solid var(--rt-line); }
     #rt-tick { display: inline-block; padding-left: 100%; animation: rtt 60s linear infinite; } @keyframes rtt { to { transform: translateX(-100%); } }
-    .rt-foot { display: flex; gap: 6px; padding: 4px 6px; flex: none; }
-    .rt-foot button, .rt-form button { background: var(--rt-cell); border: 1px solid var(--rt-line); border-radius: 4px; padding: 4px 10px; font-size: 11px; text-transform: uppercase; }
-    .rt-form { display: flex; flex-direction: column; gap: 6px; padding: 0 6px 6px; flex: none; }
-    .rt-form input { font: 16px Arial, sans-serif; padding: 8px; background: #fff; color: #000; border: 2px solid var(--rt-line); border-radius: 4px; text-shadow: none; }
     /* full screen: the picture covers everything, controls appear on tap */
     .rt.full #rt-screen { position: fixed; inset: 0; z-index: 1000; border: 0; aspect-ratio: auto; }
     #rt-screen:fullscreen { border: 0; } #rt-screen:-webkit-full-screen { border: 0; }
-    .rt-form { display: flex; flex-direction: column; gap: var(--sp-2); } .rt-form[hidden], #rt-del[hidden], #rt-video[hidden] { display: none; }
-    .rt-form input { font: inherit; font-size: 16px; padding: 10px; background: var(--surface-1); color: var(--text); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); }
     .ch svg { width: 22px; height: 22px; flex: none; }
     .ch:active { background: var(--surface-3); }
     .rm-b { border: 1px solid var(--line-strong); background: var(--surface-1); color: var(--text); display: inline-flex; align-items: center; justify-content: center;
@@ -1126,7 +1120,7 @@ dialog.sheet.dropdown::backdrop { background: rgba(20, 17, 12, .35); }
   <main class="app">
     <header class="app-header">
       <h1 class="app-title" data-view-title>phosphor.os</h1>
-      <span class="app-meta">v3.1</span>
+      <span class="app-meta">v3.2</span>
     </header>
     <div class="screen-slot">
     <div class="screen">
@@ -1262,15 +1256,6 @@ dialog.sheet.dropdown::backdrop { background: rgba(20, 17, 12, .35); }
           <div class="rt-times" id="rt-times"></div>
           <div class="rt-guide" id="rt-chans"></div>
           <div class="rt-ticker"><span id="rt-tick"></span></div>
-          <div class="rt-foot">
-            <button id="rt-add">+ Add channel</button>
-            <button id="rt-del" hidden>Remove this channel</button>
-          </div>
-          <form id="rt-form" class="rt-form" hidden>
-            <input id="rt-link" type="text" placeholder="YouTube playlist link (official channel)" autocomplete="off">
-            <input id="rt-cname" type="text" placeholder="Channel name (optional)" autocomplete="off">
-            <button type="submit">Add channel</button>
-          </form>
         </div>
       </section>
 
@@ -1473,7 +1458,7 @@ dialog.sheet.dropdown::backdrop { background: rgba(20, 17, 12, .35); }
         <div class="menu-group">
           <span class="label">About</span>
           <div class="menu">
-            <a class="menu-item" href="#/settings/about"><span class="mi-label">About</span><span class="mi-value">v3.1</span></a>
+            <a class="menu-item" href="#/settings/about"><span class="mi-label">About</span><span class="mi-value">v3.2</span></a>
           </div>
         </div>
       </section>
@@ -1524,7 +1509,7 @@ dialog.sheet.dropdown::backdrop { background: rgba(20, 17, 12, .35); }
 
       <section class="view" data-route="/settings/about" data-title="About">
         <section class="panel" data-title="phosphor.os">
-          <div class="kv"><span>Version</span><span>3.1</span></div>
+          <div class="kv"><span>Version</span><span>3.2</span></div>
           <div class="kv"><span>Works offline</span><span class="t-accent">Yes</span></div>
           <div class="kv"><span>Storage</span><span>This phone</span></div>
         </section>
@@ -2555,7 +2540,7 @@ const ChoresDue = (() => {
 (() => {
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
-  const VERSION = '3.1';
+  const VERSION = '3.2';
 
   /* ---------- Storage (prefixed: every tool shares bgriffie.github.io) ---------- */
   const KEY = 'phosphor-os:data:';
@@ -3525,12 +3510,12 @@ const ChoresDue = (() => {
   }
 })();
 
-/* Retro TV (v3.1): a 90s/00s cable box inside phosphor.os, in the spirit of Spelunkr.
-   Licensed sources only: official full-episode YouTube channels and the Internet Archive's public-domain
-   collections. (v2.8-3.0 also searched the Archive for shows like The Simpsons; those are mostly unauthorized
-   uploads, so v3.1 took them out again. Don't add show-name searches back.)
-   Everyone on a channel sees the same thing: the clock picks the show (one per half-hour slot) and how far in.
-   The page is a TV Guide-channel style grid with the picture on top; tap the picture for full screen. */
+/* Retro TV (v3.2): a 90s/00s-style cable box inside phosphor.os, in the spirit of Spelunkr.
+   Licensed sources only: the Internet Archive's public-domain collections, sorted into themed channels.
+   (v2.8-3.0 also searched the Archive for shows like The Simpsons; those are mostly unauthorized uploads,
+   so they came out again. Don't add show-name searches of copyrighted shows back.)
+   Real programming: each channel gets a day's schedule (same on every phone, seeded by the date). Shows start on
+   the half hour; the gap until the next show is filled with vintage commercials, like real TV. */
 (() => {
   const $ = s => document.querySelector(s);
   const IA = 'https://archive.org';
@@ -3538,78 +3523,101 @@ const ChoresDue = (() => {
   const KEY = 'phosphor-os:data:retro-';
   const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(KEY + k)); return v == null ? d : v; } catch { return d; } };
   const save = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} };
-  const esc = t => String(t).replace(/[()":\\]/g, ' ').trim();
-  const T = name => 'title:("' + esc(name) + '")';
 
-  // ---- the line-up ----
-  const YT = [   // official full-episode YouTube channels, played as their uploads playlist (UU + channel id)
-    ['Garfield & Friends', 'UCBmgiPm4j50Z9zNTsUmb9Xw'], ['Clifford', 'UCqu9w7Mw14mAUQMzcyV3D4A'],
-    ['Inspector Gadget', 'UCI-lg_sDdzBtYKVpebqasIA'], ['Power Rangers', 'UCpgxmlXoDtkYzRQ4cJgCT5A'],
-    ['Popeye', 'UCqvXAiNyn8pd9SVPclWfJTg'], ['Wild Kratts', 'UCxEmDFo1yUbbxjEb9RjitVA'],
-    ['Totally Spies!', 'UCeuCusk31pZdvI8ap69A2DA'], ['Code Lyoko', 'UCn9zTBZVl6lu72s-6fXttZg'],
-    ['Mr. Bean', 'UCkAGrHCLFmlK3H2kd6isipg'], ['Fairly OddParents', 'UCA8OH52te7LLg_O9T7lZFEA'],
-    ['Ben 10', 'UCoWgc1mqe-bcfb_lem7EyOg'],
+  // ---- the line-up: themed channels, all inside public-domain collections ----
+  const C = id => 'collection:' + id;
+  // public-domain / permitted collections only (classic_tv, ephemera and americana are open uploads, so they're left out)
+  const PD = '(' + ['prelinger', 'feature_films', 'silent_films', 'Film_Noir', 'SciFi_Horror', 'universal_newsreels', 'nasa', 'classic_cartoons', 'vintage_cartoons', 'computerchronicles'].map(C).join(' OR ') + ')';
+  const IN = sub => PD + ' AND subject:(' + sub + ')';
+  const ADS = 'collection:prelinger AND subject:(advertising OR commercials OR advertisements)';
+  const DEFS = [
+    ['Cartoon Classics', C('classic_cartoons') + ' OR ' + C('vintage_cartoons')], ['Movie Classics', C('feature_films')],
+    ['Late Night Horror', C('SciFi_Horror') + ' AND subject:(horror)'], ['Sci-Fi Theater', C('SciFi_Horror') + ' AND subject:("science fiction" OR scifi OR sci-fi)'],
+    ['Film Noir', C('Film_Noir')], ['Silent Era', C('silent_films')], ['Newsreels', C('universal_newsreels')],
+    ['History', IN('history OR historical OR "world war" OR war')], ['Nature', IN('nature OR animals OR wildlife OR birds OR insects')],
+    ['Oceans', IN('ocean OR sea OR marine OR fish')], ['Space', C('nasa')], ['Science', IN('science OR technology OR physics OR chemistry')],
+    ['Computer Chronicles', C('computerchronicles')], ['Documentaries', IN('documentary')], ['World War II', IN('"world war II" OR "world war 2" OR wwii')],
+    ['Atomic Age', IN('"cold war" OR atomic OR "civil defense" OR nuclear')], ['Westerns', IN('western OR westerns OR cowboy OR cowboys')],
+    ['Comedy', IN('comedy OR comedies')], ['Mystery & Crime', IN('mystery OR crime OR detective')], ['Adventure', IN('adventure OR action')],
+    ['Drama', IN('drama')], ['Romance', IN('romance')], ['Musicals', IN('musical OR musicals OR music')],
+    ['Martial Arts', IN('"martial arts" OR "kung fu" OR karate')], ['Retro Ads', ADS], ['Movie Trailers', IN('trailer OR trailers')],
+    ['Social Guidance', IN('"social guidance" OR etiquette OR dating OR manners')], ['Travelogues', IN('travel OR travelogue OR travelogues')],
+    ['Cars & Driving', IN('automobiles OR automobile OR cars OR driving')], ['Aviation', IN('aviation OR airplanes OR aircraft OR flight')],
+    ['Kids', IN('children OR kids OR "children\'s films"')], ['Animation', IN('animation OR animated OR cartoon OR cartoons')],
+    ['Health & Medicine', IN('health OR medicine OR hygiene OR medical')], ['Industry', IN('industry OR industrial OR manufacturing OR factory')],
+    ['Sports', IN('sports OR football OR baseball OR boxing')], ['Holidays', IN('christmas OR holiday OR halloween OR thanksgiving')],
+    ['Americana', IN('americana OR "small town" OR farming OR agriculture')], ['Late Late Show', C('Film_Noir') + ' OR ' + C('SciFi_Horror') + ' OR ' + C('feature_films')],
   ];
-  const COLL = [
-    ['Classic TV', 'collection:classic_tv'], ['Old Cartoons', 'collection:classic_cartoons'], ['Sci-Fi & Horror', 'collection:SciFi_Horror'],
-    ['Film Noir', 'collection:Film_Noir'], ['Old Films', 'collection:prelinger'], ['Feature Films', 'collection:feature_films'],
-    ['Silent Films', 'collection:silent_films'], ['Comedy Films', 'collection:comedy_films'], ['Ephemera', 'collection:ephemera'],
-  ];
-  const CHANNELS = [];
-  function rebuild() {
-    CHANNELS.length = 0; let n = 2;
-    YT.forEach(([name, id]) => CHANNELS.push({ n: n++, name, yt: 'UU' + id.slice(2) }));
-    COLL.forEach(([name, q]) => CHANNELS.push({ n: n++, name, q }));
-    load('yt', []).filter(c => c.list).forEach((c, i) => CHANNELS.push({ n: 100 + i, name: c.name, yt: c.list, mine: true, key: c.list }));
-  }
-  function ytList(link) {
-    const m = /[?&]list=([\w-]{10,})/.exec(link); if (m) return m[1];
-    const u = /\/channel\/UC([\w-]{22})/.exec(link); if (u) return 'UU' + u[1];
-    return null;
-  }
-  rebuild();
-  let ch = Math.max(0, Math.min(load('ch4', 0), CHANNELS.length - 1)), tuned = 0;
+  const CHANNELS = DEFS.map(([name, q], i) => ({ n: i + 2, name, q }));
+  let ch = Math.max(0, Math.min(load('ch5', 0), CHANNELS.length - 1)), tuned = 0;
 
   // ---- Internet Archive ----
+  const secs = r => {   // "00:22:15", "22:15", "22 minutes", "85 min" -> seconds
+    r = String([].concat(r || '')[0] || '');
+    let m = /(\d+):(\d+):(\d+)/.exec(r); if (m) return +m[1] * 3600 + +m[2] * 60 + +m[3];
+    m = /^(\d+):(\d+)$/.exec(r.trim()); if (m) return +m[1] * 60 + +m[2];
+    m = /(\d+)\s*(h|hour)/i.exec(r); const h = m ? +m[1] : 0;
+    m = /(\d+)\s*m/i.exec(r); if (m || h) return h * 3600 + (m ? +m[1] * 60 : 0);
+    return 0;
+  };
+  const clean = t => String(t || '').replace(/\.(mp4|avi|mkv|mpg|ogv)$/i, '').replace(/_+/g, ' ').trim();
   const lineups = {}, pending = {};
-  // a channel's line-up: its 50 most-downloaded videos, sorted so it stays put; kept for a day
-  function lineup(c) {
-    if (lineups[c.n]) return Promise.resolve(lineups[c.n]);
-    if (pending[c.n]) return pending[c.n];
-    const k = 'lu3-' + c.q, cached = load(k, null);
-    if (cached && Date.now() - cached.at < 864e5 && cached.items.length) return Promise.resolve(lineups[c.n] = cached.items);
-    return pending[c.n] = (async () => {
+  function lineup(q) {   // up to 150 most-downloaded videos, kept for a day
+    if (lineups[q]) return Promise.resolve(lineups[q]);
+    if (pending[q]) return pending[q];
+    const k = 'lu5-' + q, cached = load(k, null);
+    if (cached && Date.now() - cached.at < 864e5 && cached.items.length) return Promise.resolve(lineups[q] = cached.items);
+    return pending[q] = (async () => {
       try {
-        const u = IA + '/advancedsearch.php?q=' + encodeURIComponent('(' + c.q + ') AND mediatype:movies') +
-          '&fl[]=identifier&fl[]=title&sort[]=downloads+desc&rows=50&output=json';
+        const u = IA + '/advancedsearch.php?q=' + encodeURIComponent('(' + q + ') AND mediatype:movies') +
+          '&fl[]=identifier&fl[]=title&fl[]=runtime&sort[]=downloads+desc&rows=150&output=json';
         const r = await fetch(u); if (!r.ok) throw new Error('No signal.');
-        const items = ((await r.json()).response.docs || []).map(d => ({ id: d.identifier, t: [].concat(d.title || d.identifier)[0] }))
+        const items = ((await r.json()).response.docs || []).map(d => ({ id: d.identifier, t: clean([].concat(d.title || d.identifier)[0]), d: secs(d.runtime) }))
           .sort((a, b) => a.id < b.id ? -1 : 1);
-        if (!items.length) throw new Error('Off the air right now.');
+        if (!items.length) throw new Error('Off the air.');
         save(k, { at: Date.now(), items });
-        return lineups[c.n] = items;
-      } finally { delete pending[c.n]; }
+        return lineups[q] = items;
+      } finally { delete pending[q]; }
     })();
   }
+  const bad = new Set(load('bad', []));
   async function show(id) {
     const r = await fetch(IA + '/metadata/' + encodeURIComponent(id)); if (!r.ok) return null;
     const m = await r.json(), files = (m.files || []).filter(f => /\.mp4$/i.test(f.name));
     const f = files.find(f => /512kb/i.test(f.name)) || files.find(f => /h\.264/i.test(f.format || '')) || files[0];
     if (!f) return null;
     return { url: IA + '/download/' + encodeURIComponent(id) + '/' + f.name.split('/').map(encodeURIComponent).join('/'),
-      title: (m.metadata && [].concat(m.metadata.title)[0]) || id, len: parseFloat(f.length) || 0 };
+      title: clean((m.metadata && [].concat(m.metadata.title)[0]) || id), len: parseFloat(f.length) || 0 };
   }
-  const slotNow = () => Math.floor(Date.now() / 1000 / SLOT);
-  const clean = t => String(t || '').replace(/\.(mp4|avi|mkv|mpg)$/i, '').replace(/[_]+/g, ' ').trim();
+  function markBad(id) { bad.add(id); save('bad', [...bad].slice(-300)); }
+
+  // ---- the schedule ----
+  const dayStart = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime() / 1000; };
+  function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const hash = s => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261);
+  const scheds = {};
+  function schedule(c, items) {   // the channel's programmes from midnight to 2 AM tomorrow
+    const d0 = dayStart(Date.now()), k = c.q + d0;
+    if (scheds[k]) return scheds[k];
+    const r = rng(hash(c.q) + d0 / 86400), list = items.filter(i => !bad.has(i.id));
+    for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+    const out = []; let t = d0, i = 0;
+    while (t < d0 + 26 * 3600 && list.length) {
+      const it = list[i++ % list.length], d = it.d || 25 * 60;
+      const q = d < 20 * 60 ? 5 * 60 : SLOT;   // shorts line up on 5 minutes, shows on the half hour
+      const len = Math.min(4 * 3600, Math.max(q, Math.ceil((d + 30) / q) * q));
+      out.push({ s: t, e: t + len, it }); t += len;
+    }
+    return scheds[k] = out;
+  }
+  const at = (sch, t) => sch.find(e => t >= e.s && t < e.e);
 
   // ---- screen bits ----
   const vid = () => $('#rt-video');
   const setText = (sel, t) => { const el = $(sel); if (el) el.textContent = t; };
-  const nowT = {};
   function staticOn(on) { const s = $('#rt-static'); if (s) s.hidden = !on; }
   let bugT, osdT, sound = false;
   function bug(c) { const b = $('#rt-bug'); b.innerHTML = '<b></b><span></span>'; b.children[0].textContent = c.n; b.children[1].textContent = c.name; b.hidden = false; clearTimeout(bugT); bugT = setTimeout(() => { b.hidden = true; }, 3500); }
-  function nowPlaying(t) { const c = CHANNELS[ch]; t = clean(t); if (c) nowT[c.n] = t; setText('#rt-title', t); drawGuide(); }
   function needSound(on) { $('#rt-tap').hidden = !on || sound; }
   function osd(show) { const o = $('#rt-osd'); o.hidden = !show; clearTimeout(osdT); if (show) osdT = setTimeout(() => { o.hidden = true; }, 4000); }
   function full(on) {
@@ -3617,108 +3625,118 @@ const ChoresDue = (() => {
     if (on) { try { const el = $('#rt-screen'); (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el); } catch {} }
     else if (document.fullscreenElement) { try { document.exitFullscreen(); } catch {} }
   }
+  const hm = t => new Date(t * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
-  // ---- YouTube (IFrame API, no controls) ----
-  let ytP = null, ytApiP = null, seekFix = false;
-  function ytApi() {
-    return ytApiP || (ytApiP = new Promise(res => {
-      window.onYouTubeIframeAPIReady = res;
-      const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(sc);
-    }));
+  // ---- playback ----
+  // mode: 'show' (the scheduled programme), 'ads' (commercials until the next programme), 'fill' (a dead show was skipped)
+  let mode = 'show', cur = null, until = 0, gapT = 0, stallT = 0, stalls = 0;
+  async function play(url, from, my) {
+    const v = vid(); v.muted = !sound; v.src = url; stalls = 0;
+    if (from > 0) v.addEventListener('loadedmetadata', () => { if (isFinite(v.duration) && from < v.duration - 5) v.currentTime = from; }, { once: true });
+    await v.play().catch(() => {});
+    if (my === tuned) needSound(!sound);
   }
-  function ytShow(on) { const f = $('#rt-yt'); if (f) f.style.visibility = on ? 'visible' : 'hidden'; vid().hidden = on; }
-  function ytState(e) {
-    if (e.data === 1) {
-      staticOn(false); const d = ytP.getVideoData(); if (d && d.title) nowPlaying(d.title);
-      if (ytP.isMuted() && !sound) needSound(true);
-      if (seekFix) { seekFix = false; const dur = ytP.getDuration(), into = Date.now() / 1000 % SLOT; if (dur > 30 && ytP.getCurrentTime() > dur - 10) ytP.seekTo(into % (dur - 10), true); }
-    } else if (e.data === 3 || e.data === -1) staticOn(true);
-  }
-  async function ytTune(c, slotShift, my) {
-    await ytApi(); if (my !== tuned) return;
-    const idx = (slotNow() + slotShift) % 20, into = Math.floor(Date.now() / 1000 % SLOT);
-    if (!ytP) {
-      const host = document.createElement('div'); host.id = 'rt-yt'; $('#rt-screen').insertBefore(host, $('#rt-static'));
-      ytP = await new Promise(res => { const p = new YT.Player('rt-yt', { width: '100%', height: '100%',
-        playerVars: { controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, modestbranding: 1, playsinline: 1, rel: 0, autoplay: 1, mute: 1 },
-        events: { onReady: () => res(p), onStateChange: ytState, onError: () => { try { p.nextVideo(); } catch {} } } }); });
-      if (my !== tuned) return;
-    }
-    ytShow(true); seekFix = true;
-    if (sound) ytP.unMute(); else ytP.mute();
-    ytP.loadPlaylist({ list: c.yt, listType: 'playlist', index: idx, startSeconds: into });
-  }
-
-  async function tune(i, slotShift = 0) {
-    ch = (i + CHANNELS.length) % CHANNELS.length; save('ch4', ch);
-    const c = CHANNELS[ch], my = ++tuned, v = vid();
-    setText('#rt-num', c.n); setText('#rt-name', c.name); setText('#rt-title', nowT[c.n] || ''); setText('#rt-msg', '');
-    $('#rt-del').hidden = !c.mine; $('#rt-next').hidden = true; bug(c); drawGuide(true);
-    staticOn(true); v.pause();
-    if (c.yt) { try { await ytTune(c, slotShift, my); } catch { if (my === tuned) setText('#rt-msg', 'No signal.'); } return; }
-    if (ytP) { try { ytP.stopVideo(); } catch {} ytShow(false); }
+  async function ads(c, my, endAt) {   // commercials until endAt, then back to the schedule
+    mode = 'ads'; until = endAt;
+    const sch = schedule(c, lineups[c.q] || []), nx = at(sch, endAt + 1);
+    setText('#rt-title', nx ? 'Coming up at ' + hm(nx.s) + ': ' + nx.it.t : 'We\'ll be right back');
+    clearTimeout(gapT); gapT = setTimeout(() => { if (my === tuned) tune(ch); }, Math.max(1000, (endAt - Date.now() / 1000) * 1000));
     try {
-      const items = await lineup(c), now = Date.now() / 1000;
-      for (let k = 0; k < 3; k++) {   // up to 3 shows in case one has no playable video
-        const slot = slotNow() + slotShift + k, s = await show(items[slot % items.length].id);
+      const pool = (await lineup(ADS)).filter(i => !bad.has(i.id)); if (my !== tuned) return;
+      for (let k = 0; k < 4; k++) {
+        const it = pool[Math.floor(Math.random() * pool.length)], s = it && await show(it.id);
         if (my !== tuned) return;
-        if (!s) continue;
-        const into = now % SLOT;
-        v.muted = !sound; v.src = s.url; v.dataset.shift = String(slotShift + k);
-        nowPlaying(s.title);
-        v.addEventListener('loadedmetadata', () => { const d = v.duration || s.len; if (d && isFinite(d)) v.currentTime = slotShift ? 0 : into % Math.max(1, d - 5); }, { once: true });
-        await v.play().catch(() => {});
-        needSound(!sound);
-        return;
+        if (s) { cur = it; return play(s.url, 0, my); }
+        if (it) markBad(it.id);
       }
-      throw new Error('Off the air right now.');
-    } catch (e) { if (my === tuned) { setText('#rt-title', 'Off the air'); setText('#rt-msg', /fetch|network|load failed/i.test(e.message || '') ? 'No signal.' : (e.message || 'No signal.')); } }
+    } catch {}
+    card(c, nx);   // no commercials: hold an "up next" card until the show starts
   }
-  function upNext() {   // a 90s "Up next" card between shows
-    const c = CHANNELS[ch], shift = (+vid().dataset.shift || 0) + 1, items = lineups[c.n];
-    const nx = items && items[(slotNow() + shift) % items.length];
-    const el = $('#rt-next'); el.innerHTML = '<small>Up next on ' + c.n + '</small><b></b>'; el.lastChild.textContent = nx ? clean(nx.t) : c.name; el.hidden = false;
-    setTimeout(() => { if (CHANNELS[ch] === c) tune(ch, shift); }, 3000);
+  function card(c, nx) {
+    const el = $('#rt-next'); el.innerHTML = '<small></small><b></b><em></em>';
+    el.children[0].textContent = 'Up next on ' + c.n; el.children[1].textContent = nx ? nx.it.t : c.name; el.children[2].textContent = nx ? hm(nx.s) : '';
+    el.hidden = false; staticOn(false);
+  }
+  async function tune(i, opts = {}) {
+    ch = (i + CHANNELS.length) % CHANNELS.length; save('ch5', ch);
+    const c = CHANNELS[ch], my = ++tuned, v = vid();
+    clearTimeout(gapT); clearTimeout(stallT);
+    setText('#rt-num', c.n); setText('#rt-name', c.name); setText('#rt-msg', '');
+    $('#rt-next').hidden = true; if (!opts.quiet) bug(c);
+    staticOn(true); v.pause(); drawGuide(true);
+    try {
+      const items = await lineup(c.q); if (my !== tuned) return;
+      const sch = schedule(c, items), now = Date.now() / 1000;
+      let e = at(sch, now); if (!e) throw new Error('Off the air.');
+      const after = at(sch, e.e + 1);
+      setText('#rt-msg', after ? 'Next: ' + after.it.t + ' at ' + hm(after.s) : '');
+      if (opts.fill) {   // a show wouldn't play: run the next one early, then rejoin the schedule
+        for (let k = 1; k < 5; k++) {
+          const f = sch[sch.indexOf(e) + k]; if (!f) break;
+          const s = !bad.has(f.it.id) && await show(f.it.id); if (my !== tuned) return;
+          if (s) { mode = 'fill'; cur = f.it; setText('#rt-title', s.title); return play(s.url, 0, my); }
+          markBad(f.it.id);
+        }
+        return ads(c, my, e.e);
+      }
+      const s = !bad.has(e.it.id) && await show(e.it.id); if (my !== tuned) return;
+      if (!s) { markBad(e.it.id); return tune(ch, { fill: true, quiet: true }); }
+      const into = now - e.s, len = s.len || e.it.d || 0;
+      if (len && into > len - 5) return ads(c, my, e.e);   // the show is over: commercials until the next one
+      mode = 'show'; cur = e.it; setText('#rt-title', s.title);
+      return play(s.url, into, my);
+    } catch (err) {
+      if (my !== tuned) return;
+      setText('#rt-title', 'Off the air'); setText('#rt-msg', /fetch|network|load failed|signal/i.test(err.message || '') ? 'No signal. Retrying…' : 'Off the air. Retrying…');
+      gapT = setTimeout(() => { if (my === tuned) tune(ch, { quiet: true }); }, 15000);
+    }
+  }
+  function ended() {
+    const c = CHANNELS[ch], now = Date.now() / 1000;
+    if (mode === 'ads' && now < until - 20) return ads(c, tuned, until);
+    if (mode === 'show') { const sch = schedule(c, lineups[c.q] || []), e = at(sch, now); if (e && e.it === cur && now < e.e - 20) return ads(c, tuned, e.e); }
+    tune(ch, { quiet: true });
+  }
+  function dead() {   // the video failed or kept stalling: skip it
+    if (cur) markBad(cur.id);
+    if (mode === 'ads') return ads(CHANNELS[ch], tuned, until);
+    tune(ch, { fill: true, quiet: true });
   }
 
   // ---- the guide grid ----
-  const fmt = s => new Date(s * SLOT * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   let io = null, queue = [], busy = 0;
-  function want(c) {   // fetch line-ups for rows as they scroll into view, three at a time
-    if (c.yt || lineups[c.n] || queue.includes(c)) return;
-    queue.push(c); pump();
-  }
+  function want(c) { if (lineups[c.q] || queue.includes(c)) return; queue.push(c); pump(); }
   function pump() {
-    while (busy < 3 && queue.length) { const c = queue.shift(); busy++; lineup(c).catch(() => { lineups[c.n] = []; setTimeout(() => { delete lineups[c.n]; }, 60000); }).finally(() => { busy--; drawGuide(); pump(); }); }
+    while (busy < 3 && queue.length) { const c = queue.shift(); busy++; lineup(c.q).catch(() => { lineups[c.q] = []; setTimeout(() => { delete lineups[c.q]; }, 60000); }).finally(() => { busy--; drawGuide(); pump(); }); }
   }
-  function cell(c, k) {
-    if (c.yt) return k === 0 && nowT[c.n] ? nowT[c.n] : 'Full episodes';
-    const items = lineups[c.n];
+  function cell(c, t, k) {
+    const items = lineups[c.q];
     if (!items) return '· · ·';
     if (!items.length) return 'Off the air';
-    if (k === 0 && nowT[c.n] && CHANNELS[ch] === c) return nowT[c.n];
-    return clean(items[(slotNow() + k) % items.length].t);
+    const e = at(schedule(c, items), t); if (!e) return '';
+    return (k > 0 && e.s < t - 60 ? '… ' : '') + e.it.t;
   }
   let drawT = 0;
   function drawGuide(scroll) {
     const g = $('#rt-chans'); if (!g) return;
-    const s = slotNow();
-    $('#rt-times').innerHTML = '<span></span>' + [0, 1, 2].map(k => '<span>' + fmt(s + k) + '</span>').join('');
-    if (!g.children.length || g.children.length !== CHANNELS.length) {
+    const s0 = Math.floor(Date.now() / 1000 / SLOT) * SLOT, cols = [0, 1, 2].map(k => s0 + k * SLOT);
+    $('#rt-times').innerHTML = '<span></span>' + cols.map(t => '<span>' + hm(t) + '</span>').join('');
+    if (g.children.length !== CHANNELS.length) {
       g.innerHTML = CHANNELS.map((c, i) => `<button class="rt-row" data-ch="${i}"><b><i></i><span></span></b><span></span><span></span><span></span></button>`).join('');
       if (io) io.disconnect();
-      io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) want(CHANNELS[+e.target.dataset.ch]); }), { root: g, rootMargin: '200px' }) : null;
+      io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) want(CHANNELS[+e.target.dataset.ch]); }), { root: g, rootMargin: '300px' }) : null;
       [...g.children].forEach(r => io ? io.observe(r) : want(CHANNELS[+r.dataset.ch]));
     }
     [...g.children].forEach((r, i) => {
       const c = CHANNELS[i], b = r.children[0];
       r.setAttribute('aria-current', String(i === ch));
       b.children[0].textContent = c.n; b.children[1].textContent = c.name;
-      for (let k = 0; k < 3; k++) r.children[k + 1].textContent = cell(c, k);
+      cols.forEach((t, k) => { r.children[k + 1].textContent = cell(c, k ? t : Date.now() / 1000, k); });
     });
     if (scroll) { const r = g.children[ch]; if (r) r.scrollIntoView({ block: 'nearest' }); }
-    const promos = CHANNELS.filter(c => lineups[c.n] && lineups[c.n].length).slice(0, 12).map(c => 'CH ' + c.n + ' ' + c.name.toUpperCase() + ': ' + cell(c, 0));
-    const tk = $('#rt-tick'), txt = (promos.length ? promos : ['Welcome to Retro TV', 'Tap a channel to tune in', 'Tap the picture for full screen']).join('   ★   ');
+    const tonight = dayStart(Date.now()) + 20 * 3600, when = Date.now() / 1000 < tonight ? tonight : s0 + 2 * SLOT;
+    const promos = CHANNELS.filter(c => lineups[c.q] && lineups[c.q].length).slice(0, 14).map(c => { const e = at(schedule(c, lineups[c.q]), when); return e ? c.name.toUpperCase() + ' AT ' + hm(e.s) + ': ' + e.it.t : ''; }).filter(Boolean);
+    const tk = $('#rt-tick'), txt = (promos.length ? ['TONIGHT ON RETRO TV'].concat(promos) : ['Welcome to Retro TV', 'Tap a channel to tune in', 'Tap the picture for full screen']).join('   ★   ');
     if (tk.dataset.t !== txt) { tk.dataset.t = txt; tk.textContent = txt + '   ★   ' + txt; }
     clearTimeout(drawT); drawT = setTimeout(() => { if (location.hash.startsWith('#/retro')) drawGuide(); }, 60000 - Date.now() % 60000);
     setText('#rt-clock', new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
@@ -3728,40 +3746,28 @@ const ChoresDue = (() => {
     if (init.done) return; init.done = true;
     const v = vid();
     drawGuide(true);
-    $('#rt-add').addEventListener('click', () => { const f = $('#rt-form'); f.hidden = !f.hidden; if (!f.hidden) $('#rt-link').focus(); });
-    $('#rt-form').addEventListener('submit', e => {
-      e.preventDefault();
-      const raw = $('#rt-link').value.trim(), list = ytList(raw), name = $('#rt-cname').value.trim();
-      if (!raw) return;
-      if (!list) { setText('#rt-msg', 'Paste a YouTube playlist link from an official channel (it has "list=" in it).'); return; }
-      const all = load('yt', []).filter(c => c.list);
-      all.push({ name: name || 'My channel ' + (all.length + 1), list });
-      save('yt', all);
-      $('#rt-form').reset(); $('#rt-form').hidden = true; rebuild(); $('#rt-chans').innerHTML = ''; tune(CHANNELS.length - 1);
-    });
-    $('#rt-del').addEventListener('click', () => {
-      const c = CHANNELS[ch]; if (!c || !c.mine) return;
-      save('yt', load('yt', []).filter(x => x.list && x.list !== c.key)); rebuild(); $('#rt-chans').innerHTML = ''; tune(0);
-    });
     $('#rt-chans').addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (b) { if (+b.dataset.ch === ch) full(true); else tune(+b.dataset.ch); } });
     document.querySelectorAll('[data-rt]').forEach(b => b.addEventListener('click', e => {
       e.stopPropagation(); const a = b.dataset.rt;
       if (a === 'up') tune(ch + 1); else if (a === 'down') tune(ch - 1); else if (a === 'full') full(true); else if (a === 'guide') full(false);
       if ($('#rt').classList.contains('full')) osd(true);
     }));
-    $('#rt-tap').addEventListener('click', e => { e.stopPropagation(); sound = true; needSound(false); v.muted = false; if (!v.hidden && v.src) v.play().catch(() => {}); if (ytP) { ytP.unMute(); ytP.playVideo(); } });
+    $('#rt-tap').addEventListener('click', e => { e.stopPropagation(); sound = true; needSound(false); v.muted = false; if (v.src) v.play().catch(() => {}); });
     $('#rt-screen').addEventListener('click', () => { if ($('#rt').classList.contains('full')) osd($('#rt-osd').hidden); else full(true); });
     let y0 = null;   // swipe up/down on the full-screen picture flips channels, like a remote
     $('#rt-screen').addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
     $('#rt-screen').addEventListener('touchend', e => { if (y0 == null || !$('#rt').classList.contains('full')) return; const dy = e.changedTouches[0].clientY - y0; y0 = null; if (Math.abs(dy) > 60) tune(ch + (dy < 0 ? 1 : -1)); }, { passive: true });
-    v.addEventListener('playing', () => staticOn(false));
-    v.addEventListener('waiting', () => staticOn(true));
-    v.addEventListener('ended', upNext);
-    v.addEventListener('error', () => { if (v.src && !v.hidden) setText('#rt-msg', 'That show wouldn\'t play. Try another channel.'); });
+    v.addEventListener('playing', () => { staticOn(false); clearTimeout(stallT); });
+    v.addEventListener('waiting', () => {   // a stall: static, then reload once, then skip
+      staticOn(true); clearTimeout(stallT);
+      stallT = setTimeout(() => { if (v.paused && !v.src) return; if (stalls++ < 1) { const t = v.currentTime; v.load(); v.addEventListener('loadedmetadata', () => { v.currentTime = t; }, { once: true }); v.play().catch(() => {}); } else dead(); }, 12000);
+    });
+    v.addEventListener('ended', ended);
+    v.addEventListener('error', () => { if (v.getAttribute('src')) dead(); });
   }
   const onRoute = r => {
-    if (r === '/retro') { init(); drawGuide(true); if (!vid().src && !ytP) tune(ch); else if (ytP && CHANNELS[ch].yt) ytP.playVideo(); else if (vid().src) vid().play().catch(() => {}); }
-    else if (init.done) { full(false); if (!vid().paused) vid().pause(); if (ytP) try { ytP.pauseVideo(); } catch {} }
+    if (r === '/retro') { init(); drawGuide(true); if (!vid().getAttribute('src')) tune(ch); else tune(ch, { quiet: true }); }
+    else if (init.done) { full(false); clearTimeout(stallT); if (!vid().paused) vid().pause(); }
   };
   PH.on('route', onRoute);
   onRoute(location.hash.replace(/^#/, '') || '/');   // the first route event may have fired already

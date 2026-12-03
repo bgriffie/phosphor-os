@@ -316,7 +316,7 @@
     #rt-bug b { font-size: 26px; } #rt-bug span { font-size: 12px; }
     #rt-bug[hidden], #rt-tap[hidden], #rt-next[hidden], #rt-osd[hidden], #rt-del[hidden], .rt-form[hidden] { display: none; }
     #rt-next { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 10px;
-      background: radial-gradient(circle, #2440d0, #08104a); } #rt-next small { color: var(--rt-y); font-size: 12px; text-transform: uppercase; } #rt-next b { font-size: 18px; }
+      background: radial-gradient(circle, #2440d0, #08104a); } #rt-next small { color: var(--rt-y); font-size: 12px; text-transform: uppercase; } #rt-next b { font-size: 18px; } #rt-next em { font-style: normal; font-size: 14px; color: var(--rt-y); }
     #rt-tap { position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); background: rgba(0,0,0,.7); border: 2px solid var(--rt-y); color: var(--rt-y); padding: 6px 12px; font-size: 12px; text-transform: uppercase; border-radius: 4px; }
     #rt-osd { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 10px; padding: 12px; background: linear-gradient(transparent, rgba(0,0,0,.75)); }
     #rt-osd button { display: flex; align-items: center; gap: 6px; background: rgba(20,40,170,.85); border: 2px solid var(--rt-line); border-radius: 6px; padding: 8px 14px; font-size: 13px; text-transform: uppercase; }
@@ -341,15 +341,9 @@
     .rt-row[aria-current="true"] > b i { color: #b00000; }
     .rt-ticker { flex: none; overflow: hidden; white-space: nowrap; background: #000; color: var(--rt-y); font-size: 12px; padding: 3px 0; border-top: 2px solid var(--rt-line); }
     #rt-tick { display: inline-block; padding-left: 100%; animation: rtt 60s linear infinite; } @keyframes rtt { to { transform: translateX(-100%); } }
-    .rt-foot { display: flex; gap: 6px; padding: 4px 6px; flex: none; }
-    .rt-foot button, .rt-form button { background: var(--rt-cell); border: 1px solid var(--rt-line); border-radius: 4px; padding: 4px 10px; font-size: 11px; text-transform: uppercase; }
-    .rt-form { display: flex; flex-direction: column; gap: 6px; padding: 0 6px 6px; flex: none; }
-    .rt-form input { font: 16px Arial, sans-serif; padding: 8px; background: #fff; color: #000; border: 2px solid var(--rt-line); border-radius: 4px; text-shadow: none; }
     /* full screen: the picture covers everything, controls appear on tap */
     .rt.full #rt-screen { position: fixed; inset: 0; z-index: 1000; border: 0; aspect-ratio: auto; }
     #rt-screen:fullscreen { border: 0; } #rt-screen:-webkit-full-screen { border: 0; }
-    .rt-form { display: flex; flex-direction: column; gap: var(--sp-2); } .rt-form[hidden], #rt-del[hidden], #rt-video[hidden] { display: none; }
-    .rt-form input { font: inherit; font-size: 16px; padding: 10px; background: var(--surface-1); color: var(--text); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); }
     .ch svg { width: 22px; height: 22px; flex: none; }
     .ch:active { background: var(--surface-3); }
     .rm-b { border: 1px solid var(--line-strong); background: var(--surface-1); color: var(--text); display: inline-flex; align-items: center; justify-content: center;
@@ -403,7 +397,7 @@
   <main class="app">
     <header class="app-header">
       <h1 class="app-title" data-view-title>phosphor.os</h1>
-      <span class="app-meta">v3.1</span>
+      <span class="app-meta">v3.2</span>
     </header>
     <div class="screen-slot">
     <div class="screen">
@@ -539,15 +533,6 @@
           <div class="rt-times" id="rt-times"></div>
           <div class="rt-guide" id="rt-chans"></div>
           <div class="rt-ticker"><span id="rt-tick"></span></div>
-          <div class="rt-foot">
-            <button id="rt-add">+ Add channel</button>
-            <button id="rt-del" hidden>Remove this channel</button>
-          </div>
-          <form id="rt-form" class="rt-form" hidden>
-            <input id="rt-link" type="text" placeholder="YouTube playlist link (official channel)" autocomplete="off">
-            <input id="rt-cname" type="text" placeholder="Channel name (optional)" autocomplete="off">
-            <button type="submit">Add channel</button>
-          </form>
         </div>
       </section>
 
@@ -750,7 +735,7 @@
         <div class="menu-group">
           <span class="label">About</span>
           <div class="menu">
-            <a class="menu-item" href="#/settings/about"><span class="mi-label">About</span><span class="mi-value">v3.1</span></a>
+            <a class="menu-item" href="#/settings/about"><span class="mi-label">About</span><span class="mi-value">v3.2</span></a>
           </div>
         </div>
       </section>
@@ -801,7 +786,7 @@
 
       <section class="view" data-route="/settings/about" data-title="About">
         <section class="panel" data-title="phosphor.os">
-          <div class="kv"><span>Version</span><span>3.1</span></div>
+          <div class="kv"><span>Version</span><span>3.2</span></div>
           <div class="kv"><span>Works offline</span><span class="t-accent">Yes</span></div>
           <div class="kv"><span>Storage</span><span>This phone</span></div>
         </section>
