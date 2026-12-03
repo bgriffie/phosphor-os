@@ -3,7 +3,7 @@
 (() => {
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
-  const VERSION = '2.6';
+  const VERSION = '2.7';
 
   /* ---------- Storage (prefixed: every tool shares bgriffie.github.io) ---------- */
   const KEY = 'phosphor-os:data:';
@@ -67,6 +67,7 @@
     ['Map', 'house', 'app', 'home'],
     ['Chores', 'chores', 'app', 'chores'],
     ['Retro TV', 'tv', 'app', 'retro'],
+    ['Spelunkr', 'tv', 'link', 'https://spelunkr.tv/'],
     ['Table', 'dice', 'app', 'table'],
     ['Notes', 'note', 'app', 'notes'],
     ['Arcade', 'game', 'app', 'arcade'],
@@ -142,7 +143,15 @@
   // v2.2: Spelunkr (spelunkr.tv: synced channels of vintage Internet Archive TV), once, after Chores.
   // v2.3: the site refuses to run inside another app (white screen), so the tile opens it in Safari
   // v2.4: our own Retro TV (Internet Archive channels) replaces the Spelunkr link
-  tiles.forEach(t => { if ((t.kind === 'app' && t.target === 'spelunkr') || /spelunkr\.tv/.test(t.target)) { t.label = 'Retro TV'; t.kind = 'app'; t.target = 'retro'; } });
+  if (!load('mig-retro', false)) { tiles.forEach(t => { if ((t.kind === 'app' && t.target === 'spelunkr') || /spelunkr\.tv/.test(t.target)) { t.label = 'Retro TV'; t.kind = 'app'; t.target = 'retro'; } }); save('mig-retro', true); }
+  // v2.7: Floyd wants Spelunkr back too, as a link (it opens over phosphor.os with Done to come back), after Retro TV
+  if (!load('mig-spelunkr2', false)) {
+    if (!tiles.some(t => /spelunkr\.tv/.test(t.target))) {
+      const i = tiles.findIndex(t => t.kind === 'app' && t.target === 'retro');
+      tiles.splice(i < 0 ? tiles.length : i + 1, 0, { id: uid(), label: 'Spelunkr', glyph: 'tv', kind: 'link', target: 'https://spelunkr.tv/' });
+    }
+    save('mig-spelunkr2', true);
+  }
   if (!load('mig-spelunkr', false)) {
     if (!tiles.some(t => t.target === 'retro')) {
       const i = tiles.findIndex(t => t.kind === 'app' && t.target === 'chores');
