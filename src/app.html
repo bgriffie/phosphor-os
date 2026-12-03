@@ -307,7 +307,17 @@
       animation: rtn .15s steps(2) infinite; } #rt-static[hidden] { display: none; }
     @keyframes rtn { 50% { background-position: 0 2px, 0 0; opacity: .8; } }
     #rt-msg { font-size: 12px; color: var(--text-dim); min-height: 1.2em; }
-    #rt-yt { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    #rt-yt { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+    #rt-bug { position: absolute; top: 8px; left: 10px; font: 700 18px/1 var(--font-mono, monospace); color: #7fff7f; text-shadow: 0 0 6px #3f3, 2px 2px 0 #000; letter-spacing: .08em; text-transform: uppercase; pointer-events: none; }
+    #rt-bug[hidden], #rt-tap[hidden] { display: none; }
+    #rt-tap { position: absolute; inset: 0; width: 100%; background: rgba(0,0,0,.25); border: 0; color: #7fff7f; font: inherit; font-size: 14px; text-transform: uppercase; letter-spacing: .08em; }
+    .rt-guide-h { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--text-faint); border-bottom: 1px solid var(--line-strong); padding-bottom: 4px; }
+    .rt-guide { display: flex; flex-direction: column; }
+    .rt-row { display: grid; grid-template-columns: 2.2em 1fr; grid-template-rows: auto auto; column-gap: 8px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 8px 4px; color: var(--text-dim); font: inherit; cursor: pointer; }
+    .rt-row b { grid-row: 1 / 3; font-size: 18px; color: var(--text); align-self: center; }
+    .rt-row span { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+    .rt-row small { font-size: 11px; color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1em; }
+    .rt-row[aria-current="true"] { background: var(--surface-1); color: var(--text); }
     .rt-form { display: flex; flex-direction: column; gap: var(--sp-2); } .rt-form[hidden], #rt-del[hidden], #rt-video[hidden] { display: none; }
     .rt-form input { font: inherit; font-size: 16px; padding: 10px; background: var(--surface-1); color: var(--text); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); }
     .rt-chans { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); }
@@ -366,7 +376,7 @@
   <main class="app">
     <header class="app-header">
       <h1 class="app-title" data-view-title>phosphor.os</h1>
-      <span class="app-meta">v2.5</span>
+      <span class="app-meta">v2.6</span>
     </header>
     <div class="screen-slot">
     <div class="screen">
@@ -475,19 +485,19 @@
         <div class="rt">
           <div class="rt-line"><b id="rt-num">CH</b><span id="rt-name"></span></div>
           <div id="rt-title"></div>
-          <div id="rt-screen"><video id="rt-video" playsinline webkit-playsinline preload="auto"></video><div id="rt-static"></div></div>
+          <div id="rt-screen"><video id="rt-video" playsinline webkit-playsinline preload="auto"></video><div id="rt-static"></div><div id="rt-bug" hidden></div><button id="rt-tap" hidden>Tap for sound</button></div>
           <div id="rt-msg"></div>
           <div class="rt-chans">
             <button class="ch" id="rt-down" aria-label="Channel down"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
             <button class="ch" id="rt-up" aria-label="Channel up"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
-            <button class="ch" id="rt-add" aria-label="Add a YouTube channel"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2"/></svg><small>YouTube</small></button>
+            <button class="ch" id="rt-add" aria-label="Add a channel"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
           </div>
           <form id="rt-form" class="rt-form" hidden>
             <input id="rt-link" type="url" placeholder="Paste a YouTube playlist link" autocomplete="off">
             <input id="rt-cname" type="text" placeholder="Channel name (e.g. Garfield)" autocomplete="off">
             <button class="ch" type="submit">Add channel</button>
           </form>
-          <div class="rt-chans" id="rt-chans"></div>
+          <div class="rt-guide-h">Guide</div><div class="rt-guide" id="rt-chans"></div>
           <button class="ch" id="rt-del" hidden>Remove this channel</button>
         </div>
       </section>
@@ -691,7 +701,7 @@
         <div class="menu-group">
           <span class="label">About</span>
           <div class="menu">
-            <a class="menu-item" href="#/settings/about"><span class="mi-label">About</span><span class="mi-value">v2.5</span></a>
+            <a class="menu-item" href="#/settings/about"><span class="mi-label">About</span><span class="mi-value">v2.6</span></a>
           </div>
         </div>
       </section>
@@ -742,7 +752,7 @@
 
       <section class="view" data-route="/settings/about" data-title="About">
         <section class="panel" data-title="phosphor.os">
-          <div class="kv"><span>Version</span><span>2.5</span></div>
+          <div class="kv"><span>Version</span><span>2.6</span></div>
           <div class="kv"><span>Works offline</span><span class="t-accent">Yes</span></div>
           <div class="kv"><span>Storage</span><span>This phone</span></div>
         </section>
