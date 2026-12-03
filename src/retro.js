@@ -1,5 +1,7 @@
-/* Retro TV (v3.0): a 90s/00s cable box inside phosphor.os, in the spirit of Spelunkr.
-   Channels are Internet Archive searches and collections, plus official full-episode YouTube channels.
+/* Retro TV (v3.1): a 90s/00s cable box inside phosphor.os, in the spirit of Spelunkr.
+   Licensed sources only: official full-episode YouTube channels and the Internet Archive's public-domain
+   collections. (v2.8-3.0 also searched the Archive for shows like The Simpsons; those are mostly unauthorized
+   uploads, so v3.1 took them out again. Don't add show-name searches back.)
    Everyone on a channel sees the same thing: the clock picks the show (one per half-hour slot) and how far in.
    The page is a TV Guide-channel style grid with the picture on top; tap the picture for full screen. */
 (() => {
@@ -13,24 +15,6 @@
   const T = name => 'title:("' + esc(name) + '")';
 
   // ---- the line-up ----
-  const SEARCH = [
-    ['Cartoon Network', '"cartoon network"'], ['Nickelodeon', 'nickelodeon'], ['Adult Swim', '"adult swim"'], ['Toonami', 'toonami'],
-    ['Saturday Morning', '"saturday morning cartoons" OR "saturday morning"'], ['MTV', 'title:(mtv)'],
-    ['90s Commercials', '"90s commercials" OR "1990s commercials"'], ['00s Commercials', '"2000s commercials" OR "early 2000s commercials"'],
-    ['Toy Ads', '"toy commercials"'],
-    ['The X-Files', 'title:("x-files" OR "x files")'], ['Scooby-Doo', 'title:(scooby)'], ['The Simpsons', T('The Simpsons')],
-    ['Futurama', T('Futurama')], ['King of the Hill', T('King of the Hill')], ['SpongeBob', 'title:(spongebob)'],
-    ['Rugrats', T('Rugrats')], ['Hey Arnold!', T('Hey Arnold')], ["Dexter's Lab", 'title:("dexter\'s laboratory" OR "dexters laboratory")'],
-    ['Powerpuff Girls', T('Powerpuff Girls')], ['Courage', T('Courage the Cowardly Dog')], ['Ed, Edd n Eddy', 'title:("ed edd")'],
-    ['Johnny Bravo', T('Johnny Bravo')], ['Animaniacs', T('Animaniacs')], ['Batman TAS', 'title:("batman the animated series" OR "batman: the animated series")'],
-    ['X-Men', 'title:("x-men the animated series" OR "x-men animated")'], ['Ninja Turtles', T('Teenage Mutant Ninja Turtles')],
-    ['Pokémon', 'title:(pokemon)'], ['Dragon Ball Z', T('Dragon Ball Z')], ['Sailor Moon', T('Sailor Moon')], ['Digimon', T('Digimon')],
-    ['Aqua Teen', T('Aqua Teen')], ['Space Ghost', T('Space Ghost')], ['Twilight Zone', T('Twilight Zone')],
-    ['Are You Afraid of the Dark?', T('Are You Afraid of the Dark')], ['Goosebumps', T('Goosebumps')], ['Unsolved Mysteries', T('Unsolved Mysteries')],
-    ['Seinfeld', T('Seinfeld')], ['Fresh Prince', T('Fresh Prince')], ['Saved by the Bell', T('Saved by the Bell')],
-    ['Star Trek TNG', 'title:("star trek the next generation" OR "star trek tng")'], ['Twin Peaks', T('Twin Peaks')],
-    ['Bill Nye', T('Bill Nye')], ['Magic School Bus', T('Magic School Bus')], ['Reading Rainbow', T('Reading Rainbow')],
-  ];
   const YT = [   // official full-episode YouTube channels, played as their uploads playlist (UU + channel id)
     ['Garfield & Friends', 'UCBmgiPm4j50Z9zNTsUmb9Xw'], ['Clifford', 'UCqu9w7Mw14mAUQMzcyV3D4A'],
     ['Inspector Gadget', 'UCI-lg_sDdzBtYKVpebqasIA'], ['Power Rangers', 'UCpgxmlXoDtkYzRQ4cJgCT5A'],
@@ -41,15 +25,15 @@
   ];
   const COLL = [
     ['Classic TV', 'collection:classic_tv'], ['Old Cartoons', 'collection:classic_cartoons'], ['Sci-Fi & Horror', 'collection:SciFi_Horror'],
-    ['Film Noir', 'collection:Film_Noir'], ['Old Films', 'collection:prelinger'],
+    ['Film Noir', 'collection:Film_Noir'], ['Old Films', 'collection:prelinger'], ['Feature Films', 'collection:feature_films'],
+    ['Silent Films', 'collection:silent_films'], ['Comedy Films', 'collection:comedy_films'], ['Ephemera', 'collection:ephemera'],
   ];
   const CHANNELS = [];
   function rebuild() {
     CHANNELS.length = 0; let n = 2;
-    SEARCH.forEach(([name, q]) => CHANNELS.push({ n: n++, name, q }));
     YT.forEach(([name, id]) => CHANNELS.push({ n: n++, name, yt: 'UU' + id.slice(2) }));
     COLL.forEach(([name, q]) => CHANNELS.push({ n: n++, name, q }));
-    load('yt', []).forEach((c, i) => CHANNELS.push(c.q ? { n: 100 + i, name: c.name, q: c.q, mine: true, key: c.q } : { n: 100 + i, name: c.name, yt: c.list, mine: true, key: c.list }));
+    load('yt', []).filter(c => c.list).forEach((c, i) => CHANNELS.push({ n: 100 + i, name: c.name, yt: c.list, mine: true, key: c.list }));
   }
   function ytList(link) {
     const m = /[?&]list=([\w-]{10,})/.exec(link); if (m) return m[1];
@@ -57,7 +41,7 @@
     return null;
   }
   rebuild();
-  let ch = Math.max(0, Math.min(load('ch3', 0), CHANNELS.length - 1)), tuned = 0;
+  let ch = Math.max(0, Math.min(load('ch4', 0), CHANNELS.length - 1)), tuned = 0;
 
   // ---- Internet Archive ----
   const lineups = {}, pending = {};
@@ -139,7 +123,7 @@
   }
 
   async function tune(i, slotShift = 0) {
-    ch = (i + CHANNELS.length) % CHANNELS.length; save('ch3', ch);
+    ch = (i + CHANNELS.length) % CHANNELS.length; save('ch4', ch);
     const c = CHANNELS[ch], my = ++tuned, v = vid();
     setText('#rt-num', c.n); setText('#rt-name', c.name); setText('#rt-title', nowT[c.n] || ''); setText('#rt-msg', '');
     $('#rt-del').hidden = !c.mine; $('#rt-next').hidden = true; bug(c); drawGuide(true);
@@ -222,15 +206,15 @@
       e.preventDefault();
       const raw = $('#rt-link').value.trim(), list = ytList(raw), name = $('#rt-cname').value.trim();
       if (!raw) return;
-      if (!list && /^https?:/i.test(raw)) { setText('#rt-msg', 'Paste a playlist link (it has "list=" in it), or type a show name.'); return; }
-      const all = load('yt', []);
-      all.push(list ? { name: name || 'My channel ' + (all.length + 1), list } : { name: name || raw, q: T(raw) });
+      if (!list) { setText('#rt-msg', 'Paste a YouTube playlist link from an official channel (it has "list=" in it).'); return; }
+      const all = load('yt', []).filter(c => c.list);
+      all.push({ name: name || 'My channel ' + (all.length + 1), list });
       save('yt', all);
       $('#rt-form').reset(); $('#rt-form').hidden = true; rebuild(); $('#rt-chans').innerHTML = ''; tune(CHANNELS.length - 1);
     });
     $('#rt-del').addEventListener('click', () => {
       const c = CHANNELS[ch]; if (!c || !c.mine) return;
-      save('yt', load('yt', []).filter(x => (x.q || x.list) !== c.key)); rebuild(); $('#rt-chans').innerHTML = ''; tune(0);
+      save('yt', load('yt', []).filter(x => x.list && x.list !== c.key)); rebuild(); $('#rt-chans').innerHTML = ''; tune(0);
     });
     $('#rt-chans').addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (b) { if (+b.dataset.ch === ch) full(true); else tune(+b.dataset.ch); } });
     document.querySelectorAll('[data-rt]').forEach(b => b.addEventListener('click', e => {
