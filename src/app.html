@@ -297,32 +297,59 @@
     .ch { min-height: 58px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface-1); color: var(--text-dim);
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: inherit; font-size: 11px; font-weight: 700;
       text-transform: uppercase; letter-spacing: .06em; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; padding: 0; }
-    .rt { display: flex; flex-direction: column; gap: var(--sp-2); }
-    .rt-line { display: flex; gap: 8px; align-items: baseline; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
-    .rt-line b { color: var(--text); } .rt-line span { color: var(--text-dim); }
-    #rt-title { font-size: 13px; color: var(--text); min-height: 1.3em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    #rt-screen { position: relative; aspect-ratio: 4 / 3; background: #000; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); overflow: hidden; flex: none; }
-    #rt-video { width: 100%; height: 100%; object-fit: contain; display: block; filter: sepia(.25) contrast(1.1); }
-    #rt-static { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255,255,255,.08) 0 1px, transparent 1px 3px), radial-gradient(circle, #333, #000);
-      animation: rtn .15s steps(2) infinite; } #rt-static[hidden] { display: none; }
-    @keyframes rtn { 50% { background-position: 0 2px, 0 0; opacity: .8; } }
-    #rt-msg { font-size: 12px; color: var(--text-dim); min-height: 1.2em; }
+    /* Retro TV: 90s/00s cable guide (its own look on purpose, like a TV channel inside the green screen) */
+    .rt { --rt-bg: #0a1460; --rt-cell: #1f37b8; --rt-cell2: #172c96; --rt-line: #5d7bff; --rt-y: #ffd800; --rt-w: #f4f6ff;
+      position: absolute; inset: 0; display: flex; flex-direction: column; background: linear-gradient(#0d1a78, #050b3c); color: var(--rt-w);
+      font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif; text-shadow: 1px 1px 0 #000; overflow: hidden; }
+    .rt button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+    .rt svg { width: 20px; height: 20px; display: block; }
+    .rt-top { display: grid; grid-template-columns: 58% 1fr; gap: 6px; padding: 6px; flex: none; }
+    #rt-screen { position: relative; aspect-ratio: 4 / 3; background: #000; border: 2px solid var(--rt-line); overflow: hidden; }
+    #rt-video { width: 100%; height: 100%; object-fit: contain; display: block; }
+    #rt-video[hidden] { display: none; }
     #rt-yt { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
-    #rt-bug { position: absolute; top: 8px; left: 10px; font: 700 18px/1 var(--font-mono, monospace); color: #7fff7f; text-shadow: 0 0 6px #3f3, 2px 2px 0 #000; letter-spacing: .08em; text-transform: uppercase; pointer-events: none; }
-    #rt-bug[hidden], #rt-tap[hidden] { display: none; }
-    #rt-tap { position: absolute; inset: 0; width: 100%; background: rgba(0,0,0,.25); border: 0; color: #7fff7f; font: inherit; font-size: 14px; text-transform: uppercase; letter-spacing: .08em; }
-    .rt-guide-h { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--text-faint); border-bottom: 1px solid var(--line-strong); padding-bottom: 4px; }
-    .rt-guide { display: flex; flex-direction: column; }
-    .rt-row { display: grid; grid-template-columns: 2.2em 1fr; grid-template-rows: auto auto; column-gap: 8px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 8px 4px; color: var(--text-dim); font: inherit; cursor: pointer; }
-    .rt-row b { grid-row: 1 / 3; font-size: 18px; color: var(--text); align-self: center; }
-    .rt-row span { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
-    .rt-row small { font-size: 11px; color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1em; }
-    .rt-row[aria-current="true"] { background: var(--surface-1); color: var(--text); }
+    #rt-static { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255,255,255,.12) 0 1px, transparent 1px 3px), radial-gradient(circle, #555, #111);
+      animation: rtn .12s steps(2) infinite; } #rt-static[hidden] { display: none; }
+    @keyframes rtn { 50% { background-position: 0 2px, 0 0; opacity: .75; } }
+    #rt-bug { position: absolute; top: 6%; right: 6%; display: flex; align-items: baseline; gap: 6px; color: #3cff3c; font-family: "Courier New", monospace; font-weight: 700;
+      text-shadow: 0 0 6px #1f1, 2px 2px 0 #000; pointer-events: none; text-transform: uppercase; }
+    #rt-bug b { font-size: 26px; } #rt-bug span { font-size: 12px; }
+    #rt-bug[hidden], #rt-tap[hidden], #rt-next[hidden], #rt-osd[hidden], #rt-del[hidden], .rt-form[hidden] { display: none; }
+    #rt-next { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 10px;
+      background: radial-gradient(circle, #2440d0, #08104a); } #rt-next small { color: var(--rt-y); font-size: 12px; text-transform: uppercase; } #rt-next b { font-size: 18px; }
+    #rt-tap { position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); background: rgba(0,0,0,.7); border: 2px solid var(--rt-y); color: var(--rt-y); padding: 6px 12px; font-size: 12px; text-transform: uppercase; border-radius: 4px; }
+    #rt-osd { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 10px; padding: 12px; background: linear-gradient(transparent, rgba(0,0,0,.75)); }
+    #rt-osd button { display: flex; align-items: center; gap: 6px; background: rgba(20,40,170,.85); border: 2px solid var(--rt-line); border-radius: 6px; padding: 8px 14px; font-size: 13px; text-transform: uppercase; }
+    .rt-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .rt-logo { font-size: 18px; font-style: italic; letter-spacing: -.02em; color: var(--rt-w); } .rt-logo span { color: var(--rt-y); margin-left: 2px; }
+    .rt-chno { display: flex; align-items: baseline; gap: 6px; } .rt-chno b { font-size: 24px; color: var(--rt-y); } .rt-chno span { font-size: 12px; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #rt-title { font-family: Arial, sans-serif; font-weight: 700; font-size: 12px; line-height: 1.25; max-height: 3.75em; overflow: hidden; }
+    #rt-msg { font-family: Arial, sans-serif; font-size: 11px; color: var(--rt-y); }
+    .rt-btns { display: flex; gap: 4px; margin-top: auto; }
+    .rt-btns button { flex: 1; display: flex; justify-content: center; padding: 6px 0; background: var(--rt-cell); border: 1px solid var(--rt-line); border-radius: 4px; }
+    .rt-gbar { display: flex; justify-content: space-between; padding: 3px 8px; background: linear-gradient(#ffe95a, #e0a800); color: #0a1460; text-shadow: none; font-size: 13px; flex: none; }
+    .rt-times, .rt-row { display: grid; grid-template-columns: 30% 1fr 1fr 1fr; }
+    .rt-times { flex: none; background: #2c2c2c; font-size: 11px; } .rt-times span { padding: 3px 5px; border-right: 1px solid #555; color: var(--rt-y); }
+    .rt-guide { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; min-height: 0; }
+    .rt-row { width: 100%; padding: 0; border: 0; border-bottom: 2px solid var(--rt-bg); background: none; text-align: left; min-height: 46px; }
+    .rt-row > * { padding: 4px 5px; border-right: 2px solid var(--rt-bg); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .rt-row > b { background: linear-gradient(#3b56e8, #233dc4); display: flex; flex-direction: column; justify-content: center; }
+    .rt-row > b i { font-style: normal; font-size: 15px; color: var(--rt-y); } .rt-row > b span { font-size: 10px; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rt-row > span { background: var(--rt-cell2); font-family: Arial, sans-serif; font-weight: 700; font-size: 11px; line-height: 1.25; }
+    .rt-row > span:nth-of-type(1) { background: var(--rt-cell); }
+    .rt-row[aria-current="true"] > * { background: linear-gradient(#fff27a, #e6b800); color: #0a1460; text-shadow: none; }
+    .rt-row[aria-current="true"] > b i { color: #b00000; }
+    .rt-ticker { flex: none; overflow: hidden; white-space: nowrap; background: #000; color: var(--rt-y); font-size: 12px; padding: 3px 0; border-top: 2px solid var(--rt-line); }
+    #rt-tick { display: inline-block; padding-left: 100%; animation: rtt 60s linear infinite; } @keyframes rtt { to { transform: translateX(-100%); } }
+    .rt-foot { display: flex; gap: 6px; padding: 4px 6px; flex: none; }
+    .rt-foot button, .rt-form button { background: var(--rt-cell); border: 1px solid var(--rt-line); border-radius: 4px; padding: 4px 10px; font-size: 11px; text-transform: uppercase; }
+    .rt-form { display: flex; flex-direction: column; gap: 6px; padding: 0 6px 6px; flex: none; }
+    .rt-form input { font: 16px Arial, sans-serif; padding: 8px; background: #fff; color: #000; border: 2px solid var(--rt-line); border-radius: 4px; text-shadow: none; }
+    /* full screen: the picture covers everything, controls appear on tap */
+    .rt.full #rt-screen { position: fixed; inset: 0; z-index: 1000; border: 0; aspect-ratio: auto; }
+    #rt-screen:fullscreen { border: 0; } #rt-screen:-webkit-full-screen { border: 0; }
     .rt-form { display: flex; flex-direction: column; gap: var(--sp-2); } .rt-form[hidden], #rt-del[hidden], #rt-video[hidden] { display: none; }
     .rt-form input { font: inherit; font-size: 16px; padding: 10px; background: var(--surface-1); color: var(--text); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); }
-    .rt-chans { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); }
-    .rt-chans .ch small { font-size: 10px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--text-faint); }
-    .rt-chans .ch[aria-current="true"] { color: var(--text); border-color: var(--text); }
     .ch svg { width: 22px; height: 22px; flex: none; }
     .ch:active { background: var(--surface-3); }
     .rm-b { border: 1px solid var(--line-strong); background: var(--surface-1); color: var(--text); display: inline-flex; align-items: center; justify-content: center;
@@ -376,7 +403,7 @@
   <main class="app">
     <header class="app-header">
       <h1 class="app-title" data-view-title>phosphor.os</h1>
-      <span class="app-meta">v2.8</span>
+      <span class="app-meta">v3.0</span>
     </header>
     <div class="screen-slot">
     <div class="screen">
@@ -480,25 +507,47 @@
         <p class="menu-note">Your iPhone only shows here after Spotify has played something on it recently. Open Spotify, start any song, come back and tap Refresh.</p>
       </section>
 
-      <!-- ===== Retro TV (public-domain Internet Archive channels) ===== -->
-      <section class="view" data-route="/retro" data-title="Retro TV">
-        <div class="rt">
-          <div class="rt-line"><b id="rt-num">CH</b><span id="rt-name"></span></div>
-          <div id="rt-title"></div>
-          <div id="rt-screen"><video id="rt-video" playsinline webkit-playsinline preload="auto"></video><div id="rt-static"></div><div id="rt-bug" hidden></div><button id="rt-tap" hidden>Tap for sound</button></div>
-          <div id="rt-msg"></div>
-          <div class="rt-chans">
-            <button class="ch" id="rt-down" aria-label="Channel down"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
-            <button class="ch" id="rt-up" aria-label="Channel up"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
-            <button class="ch" id="rt-add" aria-label="Add a channel"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+      <!-- ===== Retro TV: a 90s/00s cable box with a TV Guide-channel grid ===== -->
+      <section class="view fill" data-route="/retro" data-title="Retro TV">
+        <div id="rt" class="rt">
+          <div class="rt-top">
+            <div id="rt-screen">
+              <video id="rt-video" playsinline webkit-playsinline preload="auto"></video>
+              <div id="rt-static"></div>
+              <div id="rt-bug" hidden></div>
+              <div id="rt-next" hidden></div>
+              <button id="rt-tap" hidden>Tap for sound</button>
+              <div id="rt-osd" hidden>
+                <button data-rt="guide" aria-label="Guide"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2"/></svg>Guide</button>
+                <button data-rt="down" aria-label="Channel down"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button>
+                <button data-rt="up" aria-label="Channel up"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button>
+              </div>
+            </div>
+            <div class="rt-info">
+              <div class="rt-logo">RETRO<span>TV</span></div>
+              <div class="rt-chno"><b id="rt-num"></b><span id="rt-name"></span></div>
+              <div id="rt-title"></div>
+              <div id="rt-msg"></div>
+              <div class="rt-btns">
+                <button data-rt="down" aria-label="Channel down"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button>
+                <button data-rt="up" aria-label="Channel up"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button>
+                <button data-rt="full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
+              </div>
+            </div>
+          </div>
+          <div class="rt-gbar"><span>TV GUIDE</span><span id="rt-clock"></span></div>
+          <div class="rt-times" id="rt-times"></div>
+          <div class="rt-guide" id="rt-chans"></div>
+          <div class="rt-ticker"><span id="rt-tick"></span></div>
+          <div class="rt-foot">
+            <button id="rt-add">+ Add channel</button>
+            <button id="rt-del" hidden>Remove this channel</button>
           </div>
           <form id="rt-form" class="rt-form" hidden>
             <input id="rt-link" type="text" placeholder="Show name, or a YouTube playlist link" autocomplete="off">
-            <input id="rt-cname" type="text" placeholder="Channel name (e.g. Garfield)" autocomplete="off">
-            <button class="ch" type="submit">Add channel</button>
+            <input id="rt-cname" type="text" placeholder="Channel name (optional)" autocomplete="off">
+            <button type="submit">Add channel</button>
           </form>
-          <div class="rt-guide-h">Guide</div><div class="rt-guide" id="rt-chans"></div>
-          <button class="ch" id="rt-del" hidden>Remove this channel</button>
         </div>
       </section>
 
@@ -701,7 +750,7 @@
         <div class="menu-group">
           <span class="label">About</span>
           <div class="menu">
-            <a class="menu-item" href="#/settings/about"><span class="mi-label">About</span><span class="mi-value">v2.8</span></a>
+            <a class="menu-item" href="#/settings/about"><span class="mi-label">About</span><span class="mi-value">v3.0</span></a>
           </div>
         </div>
       </section>
@@ -752,7 +801,7 @@
 
       <section class="view" data-route="/settings/about" data-title="About">
         <section class="panel" data-title="phosphor.os">
-          <div class="kv"><span>Version</span><span>2.8</span></div>
+          <div class="kv"><span>Version</span><span>3.0</span></div>
           <div class="kv"><span>Works offline</span><span class="t-accent">Yes</span></div>
           <div class="kv"><span>Storage</span><span>This phone</span></div>
         </section>
