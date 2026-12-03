@@ -1,7 +1,7 @@
 /* Retro TV (v3.2): a 90s/00s-style cable box inside phosphor.os, in the spirit of Spelunkr.
    Licensed sources only: the Internet Archive's public-domain collections, sorted into themed channels.
-   (v2.8-3.0 also searched the Archive for shows like The Simpsons; those are mostly unauthorized uploads,
-   so they came out again. Don't add show-name searches of copyrighted shows back.)
+   The built-in channels stay public domain. v3.3: Floyd can add his own channels by typing a show name; that
+   searches the whole Archive, so what he adds is his call (Floyd, 2026-12-03). We don't preload copyrighted shows.
    Real programming: each channel gets a day's schedule (same on every phone, seeded by the date). Shows start on
    the half hour; the gap until the next show is filled with vintage commercials, like real TV. */
 (() => {
@@ -36,7 +36,14 @@
     ['Sports', IN('sports OR football OR baseball OR boxing')], ['Holidays', IN('christmas OR holiday OR halloween OR thanksgiving')],
     ['Americana', IN('americana OR "small town" OR farming OR agriculture')], ['Late Late Show', C('Film_Noir') + ' OR ' + C('SciFi_Horror') + ' OR ' + C('feature_films')],
   ];
-  const CHANNELS = DEFS.map(([name, q], i) => ({ n: i + 2, name, q }));
+  const CHANNELS = [];
+  const T = name => 'title:("' + String(name).replace(/[()":\\]/g, ' ').trim() + '")';
+  function rebuild() {
+    CHANNELS.length = 0;
+    DEFS.forEach(([name, q], i) => CHANNELS.push({ n: i + 2, name, q }));
+    load('mine', []).forEach((c, i) => CHANNELS.push({ n: 100 + i, name: c.name, q: c.q, mine: true }));
+  }
+  rebuild();
   let ch = Math.max(0, Math.min(load('ch5', 0), CHANNELS.length - 1)), tuned = 0;
 
   // ---- Internet Archive ----
@@ -150,7 +157,7 @@
     const c = CHANNELS[ch], my = ++tuned, v = vid();
     clearTimeout(gapT); clearTimeout(stallT);
     setText('#rt-num', c.n); setText('#rt-name', c.name); setText('#rt-msg', '');
-    $('#rt-next').hidden = true; if (!opts.quiet) bug(c);
+    $('#rt-next').hidden = true; $('#rt-del').hidden = !c.mine; if (!opts.quiet) bug(c);
     staticOn(true); v.pause(); drawGuide(true);
     try {
       const items = await lineup(c.q); if (my !== tuned) return;
@@ -234,6 +241,17 @@
     if (init.done) return; init.done = true;
     const v = vid();
     drawGuide(true);
+    $('#rt-add').addEventListener('click', () => { const f = $('#rt-form'); f.hidden = !f.hidden; if (!f.hidden) $('#rt-link').focus(); });
+    $('#rt-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = $('#rt-link').value.trim(); if (!name) return;
+      const all = load('mine', []); all.push({ name, q: T(name) }); save('mine', all);
+      $('#rt-form').reset(); $('#rt-form').hidden = true; rebuild(); $('#rt-chans').innerHTML = ''; tune(CHANNELS.length - 1);
+    });
+    $('#rt-del').addEventListener('click', () => {
+      const c = CHANNELS[ch]; if (!c || !c.mine) return;
+      save('mine', load('mine', []).filter(x => x.q !== c.q)); rebuild(); $('#rt-chans').innerHTML = ''; tune(0);
+    });
     $('#rt-chans').addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (b) { if (+b.dataset.ch === ch) full(true); else tune(+b.dataset.ch); } });
     document.querySelectorAll('[data-rt]').forEach(b => b.addEventListener('click', e => {
       e.stopPropagation(); const a = b.dataset.rt;

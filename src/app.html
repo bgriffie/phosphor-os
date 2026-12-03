@@ -340,6 +340,10 @@
     .rt-row[aria-current="true"] > * { background: linear-gradient(#fff27a, #e6b800); color: #0a1460; text-shadow: none; }
     .rt-row[aria-current="true"] > b i { color: #b00000; }
     .rt-ticker { flex: none; overflow: hidden; white-space: nowrap; background: #000; color: var(--rt-y); font-size: 12px; padding: 3px 0; border-top: 2px solid var(--rt-line); }
+    .rt-foot { display: flex; gap: 6px; padding: 4px 6px; flex: none; }
+    .rt-foot button, .rt-form button { background: var(--rt-cell); border: 1px solid var(--rt-line); border-radius: 4px; padding: 4px 10px; font-size: 11px; text-transform: uppercase; }
+    .rt-form { display: flex; gap: 6px; padding: 0 6px 6px; flex: none; }
+    .rt-form input { flex: 1; min-width: 0; font: 16px Arial, sans-serif; padding: 6px 8px; background: #fff; color: #000; border: 2px solid var(--rt-line); border-radius: 4px; text-shadow: none; }
     #rt-tick { display: inline-block; padding-left: 100%; animation: rtt 60s linear infinite; } @keyframes rtt { to { transform: translateX(-100%); } }
     /* full screen: the picture covers everything, controls appear on tap */
     .rt.full #rt-screen { position: fixed; inset: 0; z-index: 1000; border: 0; aspect-ratio: auto; }
@@ -397,7 +401,7 @@
   <main class="app">
     <header class="app-header">
       <h1 class="app-title" data-view-title>phosphor.os</h1>
-      <span class="app-meta">v3.2</span>
+      <span class="app-meta">v3.3</span>
     </header>
     <div class="screen-slot">
     <div class="screen">
@@ -533,6 +537,14 @@
           <div class="rt-times" id="rt-times"></div>
           <div class="rt-guide" id="rt-chans"></div>
           <div class="rt-ticker"><span id="rt-tick"></span></div>
+          <div class="rt-foot">
+            <button id="rt-add">+ Add a show</button>
+            <button id="rt-del" hidden>Remove this channel</button>
+          </div>
+          <form id="rt-form" class="rt-form" hidden>
+            <input id="rt-link" type="text" placeholder="Show name (searches the Internet Archive)" autocomplete="off">
+            <button type="submit">Add channel</button>
+          </form>
         </div>
       </section>
 
@@ -735,7 +747,7 @@
         <div class="menu-group">
           <span class="label">About</span>
           <div class="menu">
-            <a class="menu-item" href="#/settings/about"><span class="mi-label">About</span><span class="mi-value">v3.2</span></a>
+            <a class="menu-item" href="#/settings/about"><span class="mi-label">About</span><span class="mi-value">v3.3</span></a>
           </div>
         </div>
       </section>
@@ -786,7 +798,7 @@
 
       <section class="view" data-route="/settings/about" data-title="About">
         <section class="panel" data-title="phosphor.os">
-          <div class="kv"><span>Version</span><span>3.2</span></div>
+          <div class="kv"><span>Version</span><span>3.3</span></div>
           <div class="kv"><span>Works offline</span><span class="t-accent">Yes</span></div>
           <div class="kv"><span>Storage</span><span>This phone</span></div>
         </section>
