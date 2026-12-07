@@ -43,3 +43,5 @@ for app_id, src in APPS.items():
     os.makedirs('apps/' + app_id, exist_ok=True)
     open('apps/' + app_id + '/index.html', 'w').write(a)
     print('apps/' + app_id, n0, '->', len(a))
+    if app_id == 'home' and os.path.isdir(T + 'home-map/char'):   # v3.4: Home Map's character (GLB, textures, clips)
+        import shutil; shutil.copytree(T + 'home-map/char', 'apps/home/char', dirs_exist_ok=True)

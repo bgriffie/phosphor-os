@@ -827,6 +827,8 @@ dialog.sheet.dropdown::backdrop { background: rgba(20, 17, 12, .35); }
     .tv-live { z-index: 1; }
     .tv-live.in-card { z-index: 6; }
     #gl { z-index: 2; }
+    #char { z-index: 2; pointer-events: none; }
+    #char[hidden] { display: none; }
     #map { z-index: 3; }
     .over-top { z-index: 4; }
     .over { z-index: 5; }
@@ -935,7 +937,7 @@ html.os-embed .os-path-cmd svg { width: 12px; height: 12px; }
   <main class="app">
     <header class="app-header">
       <h1 class="app-title" data-view-title>Home Map</h1>
-      <span class="app-meta">v1.16.4</span>
+      <span class="app-meta">v1.17</span>
     </header>
     <div class="screen">
       <canvas class="rain" aria-hidden="true" hidden></canvas>
@@ -946,6 +948,7 @@ html.os-embed .os-path-cmd svg { width: 12px; height: 12px; }
         <div class="map-wrap" id="map-wrap">
           <div class="map-stack" id="map-stack">
             <canvas id="gl" aria-hidden="true"></canvas>
+            <canvas id="char" aria-hidden="true" hidden></canvas>
             <canvas id="map" role="img" aria-label="3D map of your home. Drag to turn, pinch to zoom, tap a light to switch it."></canvas>
           </div>
         </div>
@@ -1234,7 +1237,7 @@ html.os-embed .os-path-cmd svg { width: 12px; height: 12px; }
         <div class="menu-group">
           <span class="label">About</span>
           <div class="menu">
-            <a class="menu-item" href="#/settings/about"><span class="mi-label">About</span><span class="mi-value">v1.16.4</span></a>
+            <a class="menu-item" href="#/settings/about"><span class="mi-label">About</span><span class="mi-value">v1.17</span></a>
           </div>
         </div>
       </section>
@@ -2206,7 +2209,8 @@ PH.init({ walls: 'half', furn: 'off', labels: false, view: '3d', live: true, sun
       walk = { x: f.c[0], z: f.c[1], yaw: cam.yaw, pitch: 0.12 };
       if (walkBlocked(walk.x, walk.z)) { walk.x = cam.tx; walk.z = cam.tz; }
     } else { cancelAnimationFrame(walkAnim); walk = null; }
-    FOV = walk ? 1.15 : 0.8;
+    FOV = walk ? 1.0 : 0.8;
+    charSync();
     $('#walk-btn').classList.toggle('is-sel', !!walk); $('#walk-btn').setAttribute('aria-pressed', String(!!walk));
     if (walk) { scenesOpen = false; renderScenes(); }
     build(); render();
@@ -2217,7 +2221,11 @@ PH.init({ walls: 'half', furn: 'off', labels: false, view: '3d', live: true, sun
   function setupCam() {
     if (walk) {
       const cp = Math.cos(walk.pitch), sp = Math.sin(walk.pitch), sy = Math.sin(walk.yaw), cy = Math.cos(walk.yaw);
-      E = [walk.x, EYE, walk.z]; Fw = [-cp * sy, -sp, -cp * cy]; R = [cy, 0, -sy];
+      // third person: behind and above your character, pulled in where a wall is in the way
+      let d = 2.2; while (d > 0.45 && walkBlocked(walk.x + sy * d, walk.z + cy * d)) d -= 0.1;
+      E = [walk.x + sy * d * cp, 1.45 + d * (0.25 + sp * 0.8), walk.z + cy * d * cp];
+      const T = [walk.x - sy * 0.6, 1.25 - sp * 1.2, walk.z - cy * 0.6], fx = T[0] - E[0], fy = T[1] - E[1], fz = T[2] - E[2], fl = Math.hypot(fx, fy, fz) || 1;
+      Fw = [fx / fl, fy / fl, fz / fl]; R = [cy, 0, -sy];
       U = [R[1] * Fw[2] - R[2] * Fw[1], R[2] * Fw[0] - R[0] * Fw[2], R[0] * Fw[1] - R[1] * Fw[0]];
       Fo = Math.min(W, H) / 2 / Math.tan(FOV / 2); return;
     }
@@ -3274,6 +3282,71 @@ PH.init({ walls: 'half', furn: 'off', labels: false, view: '3d', live: true, sun
     });
     inp.addEventListener('keydown', e => { const k = { Backspace: 'backspace', Enter: 'enter', Tab: 'tab', Escape: 'esc', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[e.key];
       if (k) { e.preventDefault(); pcvSend([{ k: [k] }]); } });
+  }
+
+  /* ---------- Your character (from the "30-Day Reset" artifact): walks the home in walk-through mode ----------
+     three.js r128 draws the Mixamo model on its own canvas over the map, with the map's camera. The model and its
+     textures sit next to the app in char/ (character.glb, body.jpg, cloth.jpg, alpha.png, hair.png, clips.json).
+     Until character.glb is there, a simple stand-in figure walks instead. */
+  const CHAR = { three: null, ren: null, scene: null, cam: null, fig: null, stand: null, mixer: null, idle: null, walkA: null, w: 0, last: null, raf: 0, t: 0 };
+  const loadJS = src => new Promise((ok, bad) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = bad; document.head.appendChild(e); });
+  function charInit() {
+    if (CHAR.three) return CHAR.three;
+    CHAR.three = (async () => {
+      if (!window.THREE) await loadJS('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');
+      if (!THREE.GLTFLoader) await loadJS('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js').catch(() => {});
+      const T = THREE, cv = $('#char');
+      const ren = CHAR.ren = new T.WebGLRenderer({ canvas: cv, alpha: true, antialias: true }); ren.setClearColor(0, 0);
+      const sc = CHAR.scene = new T.Scene(); CHAR.cam = new T.PerspectiveCamera(50, 1, 0.05, 60);
+      sc.add(new T.HemisphereLight(0xffffff, 0x445544, 0.9)); const dl = new T.DirectionalLight(0xffffff, 0.7); dl.position.set(2, 5, 3); sc.add(dl);
+      const fig = CHAR.fig = new T.Group(); sc.add(fig);
+      // stand-in until the real model loads
+      const stand = CHAR.stand = new T.Group(), sm = new T.MeshLambertMaterial({ color: 0x33ff66 });
+      const body = new T.Mesh(new T.CylinderGeometry(0.17, 0.2, 0.95, 16), sm); body.position.y = 0.95; stand.add(body);
+      const head = new T.Mesh(new T.SphereGeometry(0.14, 16, 12), sm); head.position.y = 1.6; stand.add(head);
+      [-0.09, 0.09].forEach(x => { const l = new T.Mesh(new T.CylinderGeometry(0.07, 0.07, 0.5, 10), sm); l.position.set(x, 0.25, 0); stand.add(l); });
+      fig.add(stand);
+      if (T.GLTFLoader) new T.GLTFLoader().load('char/character.glb', async g => {
+        const root = g.scene; root.scale.setScalar(0.01);
+        const tl = new T.TextureLoader(), tex = n => { return tl.load('char/' + n); };
+        const mk = o => new T.MeshLambertMaterial(Object.assign({ skinning: true }, o)), hairT = tex('hair.png');
+        const skin = mk({ map: tex('body.jpg') }), alpha = tl.load('char/alpha.png');
+        const cloth = mk({ map: tex('cloth.jpg'), alphaMap: alpha, alphaTest: 0.5, side: T.DoubleSide });
+        const hair = mk({ map: hairT, alphaTest: 0.35, side: T.DoubleSide, color: 0xa88466 }), beard = mk({ map: hairT, transparent: true, opacity: 0.38, depthWrite: false, color: 0x8a6a55 });
+        root.traverse(o => { if (o.isSkinnedMesh) { o.frustumCulled = false; const n = o.name; o.material = /Body/.test(n) ? skin : /Hair|Eyelash/.test(n) ? hair : /Beard/.test(n) ? beard : cloth; } });
+        fig.remove(stand); CHAR.stand = null; fig.add(root);
+        try {
+          const cl = (await (await fetch('char/clips.json')).json()).map(j => T.AnimationClip.parse(j)), get = n => cl.find(c => c.name === n);
+          CHAR.mixer = new T.AnimationMixer(root);
+          if (get('idle')) { CHAR.idle = CHAR.mixer.clipAction(get('idle')); CHAR.idle.play(); }
+          if (get('walk')) { CHAR.walkA = CHAR.mixer.clipAction(get('walk')); CHAR.walkA.setEffectiveWeight(0); CHAR.walkA.play(); }
+        } catch {}
+      }, undefined, () => {});   // no model yet: the stand-in stays
+    })();
+    return CHAR.three;
+  }
+  function charSync() {
+    const on = !!walk; $('#char').hidden = !on;
+    cancelAnimationFrame(CHAR.raf); CHAR.raf = 0; CHAR.last = null; CHAR.t = 0;
+    if (on) charInit().then(() => { if (walk && !CHAR.raf) CHAR.raf = requestAnimationFrame(charFrame); }).catch(() => PH.toast('Couldn\'t load the character.', 'warn'));
+  }
+  function charFrame(now) {
+    if (!walk || !CHAR.ren) { CHAR.raf = 0; return; }
+    CHAR.raf = requestAnimationFrame(charFrame);
+    const dt = CHAR.t ? Math.min(0.1, (now - CHAR.t) / 1000) : 0; CHAR.t = now;
+    const f = CHAR.fig, moved = CHAR.last ? Math.hypot(walk.x - CHAR.last[0], walk.z - CHAR.last[1]) : 0;
+    CHAR.last = [walk.x, walk.z];
+    CHAR.w += ((moved > 0.002 ? 1 : 0) - CHAR.w) * Math.min(1, dt * 8);
+    f.position.set(walk.x, 0, walk.z); f.rotation.y = walk.yaw + Math.PI;
+    if (CHAR.mixer) { if (CHAR.idle) CHAR.idle.setEffectiveWeight(1 - CHAR.w); if (CHAR.walkA) CHAR.walkA.setEffectiveWeight(CHAR.w); CHAR.mixer.update(dt); }
+    else if (CHAR.stand) CHAR.stand.position.y = Math.abs(Math.sin(now / 160)) * 0.04 * CHAR.w;
+    const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
+    const dpr = Math.min(2, devicePixelRatio || 1), cv = $('#char');
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { CHAR.ren.setPixelRatio(dpr); CHAR.ren.setSize(w, h, false); }
+    const c = CHAR.cam, fo = Math.min(w, h) / 2 / Math.tan(FOV / 2);
+    c.fov = 2 * Math.atan(h / 2 / fo) * 180 / Math.PI; c.aspect = w / h; c.updateProjectionMatrix();
+    c.position.set(E[0], E[1], E[2]); c.up.set(U[0], U[1], U[2]); c.lookAt(E[0] + Fw[0], E[1] + Fw[1], E[2] + Fw[2]);
+    CHAR.ren.render(CHAR.scene, c);
   }
 
   /* ---------- Sunlight: where the sun comes in, any day and time of the year ----------
