@@ -829,6 +829,17 @@ dialog.sheet.dropdown::backdrop { background: rgba(20, 17, 12, .35); }
     #gl { z-index: 2; }
     #char { z-index: 2; pointer-events: none; }
     #char[hidden] { display: none; }
+    .rs-lvl { width: 44px; height: 44px; flex: none; border: 1px solid var(--accent); border-radius: var(--radius-sm); display: grid; place-items: center; text-align: center; line-height: 1; color: var(--accent); box-shadow: var(--glow-box); }
+    .rs-lvl small { font-size: 9px; letter-spacing: var(--tracking-label); } .rs-lvl b { font-size: 18px; display: block; }
+    .rs-xp { display: flex; justify-content: space-between; font-size: var(--fs-xs); color: var(--text-dim); }
+    .rs-bar, .rs-st .bar { height: 8px; border: 1px solid var(--line-strong); border-radius: 4px; overflow: hidden; }
+    .rs-bar i, .rs-st .bar i { display: block; height: 100%; background: var(--accent); }
+    .rs-stats { display: grid; gap: 6px; }
+    .rs-st { display: grid; grid-template-columns: 5.5em minmax(0, 1fr) 2.2em; gap: var(--sp-2); align-items: center; font-size: var(--fs-xs); }
+    .rs-st b { color: var(--c); font-weight: 400; text-transform: uppercase; letter-spacing: var(--tracking-label); } .rs-st .bar i { background: var(--c); } .rs-st output { text-align: right; }
+    .rs-habits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
+    .rs-h { min-height: 44px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface-1); color: var(--text); font: inherit; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: var(--tracking-label); cursor: pointer; }
+    .rs-h[aria-pressed="true"] { border-color: var(--c); color: var(--c); box-shadow: 0 0 10px color-mix(in srgb, var(--c) 45%, transparent); }
     #map { z-index: 3; }
     .over-top { z-index: 4; }
     .over { z-index: 5; }
@@ -937,7 +948,7 @@ html.os-embed .os-path-cmd svg { width: 12px; height: 12px; }
   <main class="app">
     <header class="app-header">
       <h1 class="app-title" data-view-title>Home Map</h1>
-      <span class="app-meta">v1.17</span>
+      <span class="app-meta">v1.18</span>
     </header>
     <div class="screen">
       <canvas class="rain" aria-hidden="true" hidden></canvas>
@@ -961,6 +972,7 @@ html.os-embed .os-path-cmd svg { width: 12px; height: 12px; }
             <button class="rm-b pow sc-btn" id="lp-btn" aria-label="Lights" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></button>
             <button class="rm-b pow sc-btn" id="rc-btn" aria-label="TV remote" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><rect x="3" y="7" width="18" height="12" rx="1"/><path d="M8 3l4 4 4-4"/></svg></button>
             <button class="rm-b pow sc-btn" id="pcv-btn" aria-label="PC screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><rect x="3" y="4" width="18" height="12"/><path d="M9 20h6M12 16v4"/></svg></button>
+            <button class="rm-b pow sc-btn" id="rs-btn" aria-label="30-day stats" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg></button>
             <button class="rm-b pow sc-btn" id="walk-btn" aria-label="Walk through" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><circle cx="13" cy="4" r="1.6"/><path d="M9 21l2.5-6.5L14 17v4M11.5 14.5 12 9l-3.5 2V14M12 9l3 3h3"/></svg></button>
             <button class="rm-b pow sc-btn" id="sun-btn" aria-label="Sunlight" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
             <button class="rm-b pow sc-btn" id="sc-btn" aria-label="Scenes" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg></button>
@@ -1022,6 +1034,19 @@ html.os-embed .os-path-cmd svg { width: 12px; height: 12px; }
               <button class="rm-b" id="sb-try">Try it</button>
               <button class="rm-b is-sel" id="sb-save">Save</button>
             </div>
+          </section>
+
+          <section class="card scroll-card" id="rs" hidden aria-label="30-Day Reset">
+            <div class="c-top">
+              <div class="rs-lvl" aria-hidden="true"><small>LVL</small><b id="rs-lvl">1</b></div>
+              <div class="c-who"><div class="who-t" id="rs-title">Rookie</div><div class="who-s" id="rs-day">—</div></div>
+              <button class="rm-b ic" id="rs-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </div>
+            <div class="rs-xp"><span id="rs-xp">0 XP</span><span id="rs-next"></span></div>
+            <div class="rs-bar"><i id="rs-xpbar"></i></div>
+            <div class="rs-stats" id="rs-stats"></div>
+            <span class="label" id="rs-today">Today</span>
+            <div class="rs-habits" id="rs-habits"></div>
           </section>
 
           <section class="card scroll-card" id="lp" hidden aria-label="Lights">
@@ -1237,7 +1262,7 @@ html.os-embed .os-path-cmd svg { width: 12px; height: 12px; }
         <div class="menu-group">
           <span class="label">About</span>
           <div class="menu">
-            <a class="menu-item" href="#/settings/about"><span class="mi-label">About</span><span class="mi-value">v1.17</span></a>
+            <a class="menu-item" href="#/settings/about"><span class="mi-label">About</span><span class="mi-value">v1.18</span></a>
           </div>
         </div>
       </section>
@@ -2177,7 +2202,7 @@ PH.init({ walls: 'half', furn: 'off', labels: false, view: '3d', live: true, sun
   let walk = null;   // { x, z, yaw, pitch } while walking
   function walkBlocked(x, z) {
     const [x0, x1, z0, z1] = G.bounds; if (x < x0 + 0.1 || x > x1 - 0.1 || z < z0 + 0.1 || z > z1 - 0.1) return true;
-    return G.blockers.some(([ax, az, bx, bz]) => { const vx = bx - ax, vz = bz - az, t = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1), 0, 1); return Math.hypot(x - ax - vx * t, z - az - vz * t) < 0.22; });
+    return G.blockers.some(([ax, az, bx, bz]) => { const vx = bx - ax, vz = bz - az, t = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1), 0, 1); return Math.hypot(x - ax - vx * t, z - az - vz * t) < 0.27; });
   }
   // Move by (dx, dz), sliding along a wall rather than stopping dead
   function walkBy(dx, dz) {
@@ -2206,12 +2231,13 @@ PH.init({ walls: 'half', furn: 'off', labels: false, view: '3d', live: true, sun
     if (on) {
       // start at the middle of the room the view is centred on, facing the way the map faces
       const r = roomAt(cam.tx, cam.tz), f = r >= 0 ? G.floors.find(q => q.i === r) : G.floors.reduce((a, b) => polyArea(b.pts) > polyArea(a.pts) ? b : a);
-      walk = { x: f.c[0], z: f.c[1], yaw: cam.yaw, pitch: 0.12 };
-      if (walkBlocked(walk.x, walk.z)) { walk.x = cam.tx; walk.z = cam.tz; }
-    } else { cancelAnimationFrame(walkAnim); walk = null; }
+      const cp0 = charPos();
+      walk = { x: cp0.x, z: cp0.z, yaw: cp0.yaw, pitch: 0.12, fp: false };
+      if (walkBlocked(walk.x, walk.z)) { walk.x = f.c[0]; walk.z = f.c[1]; }
+    } else { cancelAnimationFrame(walkAnim); if (walk) save('char-pos', { x: walk.x, z: walk.z, yaw: walk.yaw }); walk = null; }
     FOV = walk ? 1.0 : 0.8;
     charSync();
-    $('#walk-btn').classList.toggle('is-sel', !!walk); $('#walk-btn').setAttribute('aria-pressed', String(!!walk));
+    walkBtn();
     if (walk) { scenesOpen = false; renderScenes(); }
     build(); render();
   }
@@ -2219,6 +2245,12 @@ PH.init({ walls: 'half', furn: 'off', labels: false, view: '3d', live: true, sun
   let cam = null, W = 0, H = 0, DPR = 1, GDPR = 1, Fo = 1, E = [0, 0, 0], R = [1, 0, 0], U = [0, 1, 0], Fw = [0, 0, -1];
   const top = () => !walk && PH.store.get('view') === 'top';
   function setupCam() {
+    if (walk && walk.fp) {
+      const cp = Math.cos(walk.pitch), sp = Math.sin(walk.pitch), sy = Math.sin(walk.yaw), cy = Math.cos(walk.yaw);
+      E = [walk.x, EYE, walk.z]; Fw = [-cp * sy, -sp, -cp * cy]; R = [cy, 0, -sy];
+      U = [R[1] * Fw[2] - R[2] * Fw[1], R[2] * Fw[0] - R[0] * Fw[2], R[0] * Fw[1] - R[1] * Fw[0]];
+      Fo = Math.min(W, H) / 2 / Math.tan(FOV / 2); return;
+    }
     if (walk) {
       const cp = Math.cos(walk.pitch), sp = Math.sin(walk.pitch), sy = Math.sin(walk.yaw), cy = Math.cos(walk.yaw);
       // third person: behind and above your character, pulled in where a wall is in the way
@@ -2843,7 +2875,7 @@ PH.init({ walls: 'half', furn: 'off', labels: false, view: '3d', live: true, sun
   function savePins() { save('pins', pins); save('tv', tvBox); save('crt', crtBox); save('plants', plants); save('furniture', furn); setTimeout(() => espSoon()); }
 
   /* ---------- Cards over the map ---------- */
-  function openCard(id) { cardId = id; if (id) sbClose(); if (id && scenesOpen) { scenesOpen = false; renderScenes(); } if (id && isTVid(id)) save('rc', id); if (id && lpOpen) { lpOpen = false; renderLP(); } if (id && sun.on) { sun.on = false; sunPlay = ''; renderSun(); } if (id && partyOpen) { partyOpen = false; renderParty(); } renderCard(); req(); requestAnimationFrame(placeMirror); }
+  function openCard(id) { cardId = id; if (id && rsOpen) { rsOpen = false; renderRS(); } if (id) sbClose(); if (id && scenesOpen) { scenesOpen = false; renderScenes(); } if (id && isTVid(id)) save('rc', id); if (id && lpOpen) { lpOpen = false; renderLP(); } if (id && sun.on) { sun.on = false; sunPlay = ''; renderSun(); } if (id && partyOpen) { partyOpen = false; renderParty(); } renderCard(); req(); requestAnimationFrame(placeMirror); }
   const SWATCH = [['Green', 125, 85], ['Cyan', 185, 90], ['Blue', 225, 95], ['Purple', 275, 85], ['Pink', 320, 75], ['Red', 0, 95], ['Orange', 28, 95], ['Gold', 45, 85]];
   const WHITES = [['Warm', 2700], ['Soft', 3500], ['Neutral', 4500], ['Day', 6500]];
   const near = (a, b, d) => Math.abs(a - b) < d;
@@ -3325,19 +3357,35 @@ PH.init({ walls: 'half', furn: 'off', labels: false, view: '3d', live: true, sun
     })();
     return CHAR.three;
   }
+  // where the character stands when you're not walking: where you last left it, else the middle of the biggest room
+  function charPos() {
+    if (walk) return walk;
+    const p = load('char-pos', null); if (p && G && !walkBlocked(p.x, p.z)) return p;
+    const f = G.floors.reduce((a, b) => polyArea(b.pts) > polyArea(a.pts) ? b : a); return { x: f.c[0], z: f.c[1], yaw: 0 };
+  }
+  // invisible walls in the character's scene, so real walls hide it (as tall as the map shows them)
+  function charWalls() {
+    const T = THREE, h = Math.min(2.5, walk ? 2.5 : G.cut), key = G.ver + ':' + h; if (CHAR.wallKey === key) return; CHAR.wallKey = key;
+    if (CHAR.walls) { CHAR.scene.remove(CHAR.walls); CHAR.walls.traverse(o => o.geometry && o.geometry.dispose()); }
+    const g = CHAR.walls = new T.Group(), m = new T.MeshBasicMaterial({ colorWrite: false });
+    for (const [ax, az, bx, bz] of G.blockers) { const len = Math.hypot(bx - ax, bz - az); if (len < 0.02) continue;
+      const w = new T.Mesh(new T.BoxGeometry(len, h, 0.1), m); w.position.set((ax + bx) / 2, h / 2, (az + bz) / 2); w.rotation.y = -Math.atan2(bz - az, bx - ax); w.renderOrder = -1; g.add(w); }
+    CHAR.scene.add(g);
+  }
   function charSync() {
-    const on = !!walk; $('#char').hidden = !on;
+    const on = !!G && route() === '/' && !document.hidden && !(walk && walk.fp); $('#char').hidden = !on;
     cancelAnimationFrame(CHAR.raf); CHAR.raf = 0; CHAR.last = null; CHAR.t = 0;
-    if (on) charInit().then(() => { if (walk && !CHAR.raf) CHAR.raf = requestAnimationFrame(charFrame); }).catch(() => PH.toast('Couldn\'t load the character.', 'warn'));
+    if (on) charInit().then(() => { if (!$('#char').hidden && !CHAR.raf) CHAR.raf = requestAnimationFrame(charFrame); }).catch(() => PH.toast('Couldn\'t load the character.', 'warn'));
   }
   function charFrame(now) {
-    if (!walk || !CHAR.ren) { CHAR.raf = 0; return; }
+    if ($('#char').hidden || !CHAR.ren) { CHAR.raf = 0; return; }
     CHAR.raf = requestAnimationFrame(charFrame);
+    if (!walk && CHAR.t && now - CHAR.t < 33) return;   // the overview needs only ~30 frames a second
     const dt = CHAR.t ? Math.min(0.1, (now - CHAR.t) / 1000) : 0; CHAR.t = now;
-    const f = CHAR.fig, moved = CHAR.last ? Math.hypot(walk.x - CHAR.last[0], walk.z - CHAR.last[1]) : 0;
-    CHAR.last = [walk.x, walk.z];
+    const at = charPos(), f = CHAR.fig, moved = CHAR.last ? Math.hypot(at.x - CHAR.last[0], at.z - CHAR.last[1]) : 0;
+    CHAR.last = [at.x, at.z];
     CHAR.w += ((moved > 0.002 ? 1 : 0) - CHAR.w) * Math.min(1, dt * 8);
-    f.position.set(walk.x, 0, walk.z); f.rotation.y = walk.yaw + Math.PI;
+    f.position.set(at.x, 0, at.z); f.rotation.y = at.yaw + Math.PI; charWalls();
     if (CHAR.mixer) { if (CHAR.idle) CHAR.idle.setEffectiveWeight(1 - CHAR.w); if (CHAR.walkA) CHAR.walkA.setEffectiveWeight(CHAR.w); CHAR.mixer.update(dt); }
     else if (CHAR.stand) CHAR.stand.position.y = Math.abs(Math.sin(now / 160)) * 0.04 * CHAR.w;
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
@@ -3348,6 +3396,36 @@ PH.init({ walls: 'half', furn: 'off', labels: false, view: '3d', live: true, sun
     c.position.set(E[0], E[1], E[2]); c.up.set(U[0], U[1], U[2]); c.lookAt(E[0] + Fw[0], E[1] + Fw[1], E[2] + Fw[2]);
     CHAR.ren.render(CHAR.scene, c);
   }
+
+  /* ---------- 30-Day Reset: the character's stats, the same rules as Floyd's artifact ----------
+     Seeded from the artifact's saved log; ticks here are kept on this phone (PH.store 'reset30'). */
+  const R30 = [['Gym', 'Strength', '#ff5a36'], ['Sober', 'Vitality', '#33c3ff'], ['Clean', 'Willpower', '#b48cff'], ['Phone', 'Focus', '#ffcc33'], ['Sleep', 'Energy', '#2ee6c5'], ['Create', 'Craft', '#ff6fb5']];
+  const R30_TITLES = ['Rookie', 'Initiate', 'Grinder', 'Disciplined', 'Locked In', 'Relentless', 'Iron Will', 'Reset Complete'];
+  const r30 = () => load('reset30', null) || {"start":"2026-12-07","days":{"2":{"h":[1,1,1,1,1,1],"n":""},"6":{"h":[1,1,1,1,1,1],"n":""},"7":{"h":[1,1,1,1,1,1],"n":""},"9":{"h":[0,0,1,1,1,1],"n":""}}};
+  const r30Today = S => { const [y, m, d] = S.start.split('-').map(Number), t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((t - new Date(y, m - 1, d)) / 864e5) + 1; };
+  function r30Calc(S) {
+    const t = Math.min(30, r30Today(S)), v = [20, 20, 20, 20, 20, 20]; let xp = 0;
+    for (let i = 1; i <= t; i++) { const h = (S.days[i] || { h: [0, 0, 0, 0, 0, 0] }).h;
+      h.forEach((on, j) => { if (on) v[j] += (100 - v[j]) * 0.15; else if (i < t) v[j] *= 0.85; if (on) xp += 10; });
+      if (h.filter(Boolean).length === 6) xp += 20; }
+    const lvl = Math.floor(Math.sqrt(xp / 30)) + 1; return { v: v.map(Math.round), xp, lvl, cur: 30 * (lvl - 1) ** 2, nxt: 30 * lvl ** 2, t };
+  }
+  let rsOpen = false;
+  function renderRS() {
+    $('#rs').hidden = !rsOpen; $('#rs-btn').setAttribute('aria-expanded', String(rsOpen)); if (!rsOpen) return;
+    const S = r30(), C = r30Calc(S), today = r30Today(S), h = ((S.days[today] || {}).h) || [0, 0, 0, 0, 0, 0];
+    $('#rs-lvl').textContent = C.lvl; $('#rs-title').textContent = R30_TITLES[Math.min(7, C.lvl - 1)];
+    $('#rs-day').textContent = today < 1 ? 'Starts soon' : today > 30 ? '30 days done' : 'Day ' + today + ' of 30';
+    $('#rs-xp').textContent = C.xp + ' XP'; $('#rs-next').textContent = (C.nxt - C.xp) + ' to level ' + (C.lvl + 1);
+    $('#rs-xpbar').style.width = ((C.xp - C.cur) / (C.nxt - C.cur) * 100) + '%';
+    $('#rs-stats').innerHTML = R30.map(([, st, c], j) => `<div class="rs-st" style="--c:${c}"><b>${st}</b><div class="bar"><i style="width:${C.v[j]}%"></i></div><output>${C.v[j]}</output></div>`).join('');
+    $('#rs-today').hidden = $('#rs-habits').hidden = today < 1 || today > 30;
+    $('#rs-habits').innerHTML = R30.map(([k, , c], j) => `<button class="rs-h" style="--c:${c}" data-j="${j}" aria-pressed="${!!h[j]}">${k}</button>`).join('');
+  }
+  $('#rs-btn').addEventListener('click', () => { rsOpen = !rsOpen; if (rsOpen) { openCard(null); lpOpen = false; renderLP(); scenesOpen = false; renderScenes(); } renderRS(); });
+  $('#rs-close').addEventListener('click', () => { rsOpen = false; renderRS(); });
+  $('#rs-habits').addEventListener('click', e => { const b = e.target.closest('[data-j]'); if (!b) return;
+    const S = r30(), i = r30Today(S), d = S.days[i] = S.days[i] || { h: [0, 0, 0, 0, 0, 0], n: '' }; d.h[+b.dataset.j] = d.h[+b.dataset.j] ? 0 : 1; S.t = Date.now(); save('reset30', S); renderRS(); });
 
   /* ---------- Sunlight: where the sun comes in, any day and time of the year ----------
      The home is 501 Wilson Ave, Reno NV, and the big living-room window faces 170° (just east of due south), per Floyd.
@@ -3413,7 +3491,14 @@ PH.init({ walls: 'half', furn: 'off', labels: false, view: '3d', live: true, sun
     renderSun(); req(); requestAnimationFrame(sunStep);
   }
   function sunToggle(play) { sunPlay = sunPlay === play ? '' : play; sunT = 0; renderSun(); if (sunPlay) requestAnimationFrame(sunStep); }
-  $('#walk-btn').addEventListener('click', () => walkToggle());
+  // walk button: off -> third person -> first person -> off
+  function walkBtn() { const b = $('#walk-btn'); b.classList.toggle('is-sel', !!walk); b.setAttribute('aria-pressed', String(!!walk));
+    b.setAttribute('aria-label', !walk ? 'Walk through' : walk.fp ? 'Stop walking' : 'First person'); }
+  $('#walk-btn').addEventListener('click', () => {
+    if (!walk) { walkToggle(true); PH.toast('Third person. Tap again for first person.'); }
+    else if (!walk.fp) { walk.fp = true; FOV = 1.15; walkBtn(); charSync(); req(); PH.toast('First person. Tap again to stop.'); }
+    else walkToggle(false);
+  });
   $('#sun-btn').addEventListener('click', () => {
     sun.on = !sun.on; sunPlay = '';
     if (sun.on) { if (!sun.set) Object.assign(sun, renoNow(), { set: true }); cardId = null; renderCard(); partyOpen = false; renderParty(); }
@@ -4094,8 +4179,8 @@ PH.init({ walls: 'half', furn: 'off', labels: false, view: '3d', live: true, sun
       if ((tvOf() || tvGet('crt')) && tvState !== 'none' && (isTVid(cardId) || Object.keys(mirs).length || ++tick % 2 === 0)) refreshTV();
     }, 5000);
   }
-  PH.on('route', () => { place(); sync(); pcvSync(); if (route() === '/buttons') btLoad(); });
-  document.addEventListener('visibilitychange', () => { sync(); pcvSync(); });
+  PH.on('route', () => { place(); sync(); pcvSync(); charSync(); if (route() === '/buttons') btLoad(); });
+  document.addEventListener('visibilitychange', () => { sync(); pcvSync(); charSync(); });
   addEventListener('online', sync);
   addEventListener('pageshow', e => { if (e.persisted) sync(); });
   if ('ResizeObserver' in window) new ResizeObserver(() => req()).observe(canvas);
@@ -4105,7 +4190,7 @@ PH.init({ walls: 'half', furn: 'off', labels: false, view: '3d', live: true, sun
   build();
   cam = load('cam', null);
   if (cam && !(cam.dist > 0)) cam = null;
-  place(); setTimeout(() => { sync(); pcvSync(); if (route() === '/buttons') btLoad(); }, 0);
+  place(); setTimeout(() => { sync(); pcvSync(); charSync(); if (route() === '/buttons') btLoad(); }, 0);
 })();
 /* service worker: provided by Phosphor OS */
 
