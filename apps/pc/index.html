@@ -954,6 +954,9 @@ dialog.sheet.dropdown::backdrop { background: rgba(20, 17, 12, .35); }
     .ls-tv[hidden] { display: none; }
     /* Full screen live view (2026-12): the picture covers the whole phone; in phosphor.os the OS lifts its screen over the case */
     html.pc-full .ls-box { position: fixed; inset: 0; z-index: 9000; background: #000; }
+    /* full screen shows only the picture, with a faint button to leave */
+    html.pc-full #ls-pill, html.pc-full #ls-tv, html.pc-full #ls-snd, html.pc-full .ls-type, html.pc-full .ls-menu { display: none !important; }
+    html.pc-full #ls-full { opacity: .35; }
     #live-view .vk { padding: var(--sp-2) var(--sp-3) var(--sp-3); }
     #pc-kb { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; font-size: 16px; resize: none; caret-color: transparent; background: transparent; color: transparent; }
 

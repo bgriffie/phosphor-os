@@ -3,7 +3,7 @@
 (() => {
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
-  const VERSION = '3.11';
+  const VERSION = '3.12';
 
   /* ---------- Storage (prefixed: every tool shares bgriffie.github.io) ---------- */
   const KEY = 'phosphor-os:data:';
@@ -740,7 +740,7 @@
   function hideFrame() {
     if (!frame) return;
     const f = frame, c = child();
-    frame = null; frameId = null; f.style.display = 'none'; document.documentElement.classList.remove('os-full');
+    frame = null; frameId = null; f.style.display = 'none'; document.documentElement.classList.remove('os-full', 'os-side');
     $('.screen').classList.remove('has-frame'); renderKeys();
     let done = null;
     try { done = c && c.prepareClose && c.prepareClose(); } catch {}
@@ -754,7 +754,9 @@
     keysChanged: () => renderKeys(),
     openTerm: () => openTerm(),
     // v3.7: an app's full-screen mode (PC live view): the screen covers the whole phone, case and keys included
-    setFull: on => document.documentElement.classList.toggle('os-full', !!on && !!frameId),
+    // Full screen fills the whole phone; a portrait phone turns the picture sideways so a PC monitor fills it (Floyd, v3.12)
+    setFull: on => { const d = document.documentElement, f = !!on && !!frameId; d.classList.toggle('os-full', f);
+      d.classList.toggle('os-side', f && innerHeight > innerWidth && !d.classList.contains('os-land')); },
   };
   // v1.8: Lights is the bundled Kasa Lights app now; old #/lights links open it
   if (/^#\/lights(\/|$)/.test(location.hash)) location.replace('#/app/lights');
