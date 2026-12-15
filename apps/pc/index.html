@@ -2494,8 +2494,8 @@ PH.init({ speed: 'normal', natural: true, browser: 'auto' });
   function sndStop() { if (!aud.getAttribute('src')) return; aud.pause(); aud.removeAttribute('src'); aud.load(); }
   aud.addEventListener('error', () => { if (!aud.getAttribute('src')) return; sndStop();
     if (!sndTried) { sndTried = true; PH.toast('PC sound didn\'t start. On the PC run:  py -m pip install soundcard numpy imageio-ffmpeg  then restart the relay.', 'warn'); } });
-  // Stay close to live: if the phone has buffered more than 2 s, skip ahead
-  aud.addEventListener('timeupdate', () => { const b = aud.buffered; if (b.length) { const end = b.end(b.length - 1); if (end - aud.currentTime > 2) aud.currentTime = end - 0.4; } });
+  // Stay close to live by playing a touch faster when behind (seeking a live stream stutters on iOS)
+  aud.addEventListener('timeupdate', () => { const b = aud.buffered; if (!b.length) return; const lag = b.end(b.length - 1) - aud.currentTime; aud.playbackRate = lag > 1.5 ? 1.05 : 1; });
   $('#ls-snd').addEventListener('click', () => { sndOn = !sndOn; save('snd', sndOn); sndBtn(); if (sndOn) sndStart(); else sndStop(); });
   box.addEventListener('touchstart', () => { if (sndOn && aud.paused) sndStart(); }, { passive: true });
 

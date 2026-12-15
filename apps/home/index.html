@@ -3245,7 +3245,7 @@ PH.init({ walls: 'half', furn: 'off', labels: false, view: '3d', live: true, sun
   aud.addEventListener('error', () => { if (!aud.getAttribute('src')) return; sndStop();
     if (!sndTold) { sndTold = true; PH.toast('PC sound didn\'t start. On the PC run:  py -m pip install soundcard numpy imageio-ffmpeg  then restart the relay.', 'warn'); } });
   // stay close to live: more than 2 s buffered, skip ahead
-  aud.addEventListener('timeupdate', () => { const b = aud.buffered; if (b.length) { const end = b.end(b.length - 1); if (end - aud.currentTime > 2) aud.currentTime = end - 0.4; } });
+  aud.addEventListener('timeupdate', () => { const b = aud.buffered; if (!b.length) return; const lag = b.end(b.length - 1) - aud.currentTime; aud.playbackRate = lag > 1.5 ? 1.05 : 1; });
   $('#pcv-snd').addEventListener('click', () => { sndOn = !sndOn; save('snd', sndOn); if (sndOn) sndStart(); else { sndStop(); $('#pcv-snd').setAttribute('aria-pressed', 'false'); } });
   $('#pcv-wrap').addEventListener('pointerdown', () => { if (sndOn && aud.paused) sndStart(); });
   function setFull(on) {
