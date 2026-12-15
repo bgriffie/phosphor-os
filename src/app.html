@@ -36,6 +36,10 @@
       width: calc(var(--slot-h, 100vh) - 8px); height: calc(var(--slot-w, 100vw) - 8px);
       transform: translate(-50%, -50%) rotate(90deg);
     }
+    /* v3.7: full screen for an app (PC live view): the screen lifts over the case and keys, edge to edge */
+    html.os-full .screen-slot > .screen { position: fixed; inset: 0; z-index: 9000; margin: 0; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+    html.os-full.os-land .screen-slot > .screen { inset: auto; left: 50%; top: 50%; width: 100dvh; height: 100vw; transform: translate(-50%, -50%) rotate(90deg); }
+    html.os-full .app-frame { border-radius: 0; }
     html.os-land .app-controls .key > * { transform: rotate(90deg); }
     html.os-land .app-controls .key.word { writing-mode: vertical-rl; }
     /* dialogs and toasts live outside the screen, so they turn on their own, centred on it */
@@ -401,7 +405,7 @@
   <main class="app">
     <header class="app-header">
       <h1 class="app-title" data-view-title>phosphor.os</h1>
-      <span class="app-meta">v3.6</span>
+      <span class="app-meta">v3.7</span>
     </header>
     <div class="screen-slot">
     <div class="screen">
@@ -747,7 +751,7 @@
         <div class="menu-group">
           <span class="label">About</span>
           <div class="menu">
-            <a class="menu-item" href="#/settings/about"><span class="mi-label">About</span><span class="mi-value">v3.6</span></a>
+            <a class="menu-item" href="#/settings/about"><span class="mi-label">About</span><span class="mi-value">v3.7</span></a>
           </div>
         </div>
       </section>
@@ -798,7 +802,7 @@
 
       <section class="view" data-route="/settings/about" data-title="About">
         <section class="panel" data-title="phosphor.os">
-          <div class="kv"><span>Version</span><span>3.6</span></div>
+          <div class="kv"><span>Version</span><span>3.7</span></div>
           <div class="kv"><span>Works offline</span><span class="t-accent">Yes</span></div>
           <div class="kv"><span>Storage</span><span>This phone</span></div>
         </section>

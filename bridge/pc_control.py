@@ -6,6 +6,9 @@ only Windows itself (through ctypes). Delete the file to turn PC control off.
 Every request needs the same secret key as the lights, and Tailscale keeps out everyone else.
 
     python pc_control.py --identify     show each monitor's number on that monitor for 3 s
+
+PC sound on the phone (live view, 2026-12): GET /pc/audio?key=... streams what the PC is playing as MP3.
+That part needs:  py -m pip install soundcard numpy imageio-ffmpeg   (the same three Phosphor TV's PC audio uses)
 """
 import asyncio, json, os, re, struct, subprocess, sys, time, zlib
 
@@ -517,7 +520,7 @@ def setup(app, demo=False):
         return {k: m[k] for k in ('n', 'x', 'y', 'w', 'h', 'primary')}
 
     async def info(request):
-        return web.json_response({'ok': True, 'demo': pc.fake, 'live': True, 'stream': True, 'crop': True, 'monitors': [public(m) for m in pc.monitors()],
+        return web.json_response({'ok': True, 'demo': pc.fake, 'live': True, 'stream': True, 'crop': True, 'audio': True, 'monitors': [public(m) for m in pc.monitors()],
                                   'browsers': sorted(find_browsers()) if not pc.fake else ['chrome', 'edge']})
 
     async def windows(request):
@@ -632,12 +635,135 @@ def setup(app, demo=False):
             task.cancel()
         return sock
 
-    app.add_routes([web.get('/pc', info), web.get('/pc/windows', windows), web.post('/pc/input', input_),
+    snd = PcSound(pc.fake)
+
+    async def audio(request):
+        """The PC's sound as an endless MP3 stream, for the live view (an <audio> tag, so the key comes as ?key=)."""
+        q = await snd.join()
+        if q is None:
+            raise web.HTTPServiceUnavailable(text=snd.error or 'PC sound is not available.')
+        r = web.StreamResponse(headers={'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff'})
+        await r.prepare(request)
+        try:
+            while True:
+                chunk = await q.get()
+                if chunk is None:
+                    break
+                await r.write(chunk)
+        except (ConnectionResetError, ConnectionAbortedError, asyncio.CancelledError):
+            pass
+        finally:
+            snd.leave(q)
+        return r
+
+    app.add_routes([web.get('/pc/audio', audio), web.get('/pc', info), web.get('/pc/windows', windows), web.post('/pc/input', input_),
                     web.post('/pc/open', open_), web.post('/pc/window', window), web.post('/pc/identify', identify), web.get('/pc/shot', shot),
                     web.get('/pc/ws', ws)])
     n = len(pc.monitors())
     print(f'PC control: on ({n} monitor{"s" if n != 1 else ""}{", demo" if pc.fake else ""}).')
     return pc
+
+
+# ---------- PC sound for the live view ----------
+class PcSound:
+    """Records what the PC's default output plays (WASAPI loopback, 'soundcard') and turns it into MP3 with ffmpeg
+    (imageio-ffmpeg). Runs only while a phone listens, and stops 15 s after the last one leaves."""
+    RATE, CH = 48000, 2
+
+    def __init__(self, demo=False):
+        self.demo, self.error, self.listeners, self.task, self.stop_at = demo, '', set(), None, None
+
+    async def join(self):
+        if not self.task or self.task.done():
+            self.error = ''
+            self.task = asyncio.create_task(self.run())
+            await asyncio.sleep(.3)
+            if self.task.done():
+                return None
+        q = asyncio.Queue()
+        self.listeners.add(q)
+        return q
+
+    def leave(self, q):
+        self.listeners.discard(q)
+        if not self.listeners:
+            async def later():
+                await asyncio.sleep(15)
+                if not self.listeners and self.task:
+                    self.task.cancel(); self.task = None
+            asyncio.create_task(later())
+
+    def capture(self, ff, stop):
+        try:
+            if self.demo:   # a quiet tone instead of a real output
+                import math
+                block = b''.join(struct.pack('<hh', v, v) for v in (int(2000 * math.sin(2 * math.pi * 440 * i / self.RATE)) for i in range(4800)))
+                t0, n = time.time(), 0
+                while not stop.is_set():
+                    ff.stdin.write(block); ff.stdin.flush(); n += 1
+                    time.sleep(max(0, t0 + n * .1 - time.time()))
+                return
+            if os.name == 'nt':
+                import ctypes
+                ctypes.windll.ole32.CoInitializeEx(None, 0)   # soundcard needs COM in this thread
+            import soundcard, numpy
+            sp = soundcard.default_speaker()
+            mic = soundcard.get_microphone(id=sp.id, include_loopback=True)
+            print(f'PC control: sending "{sp.name}" to the phone.')
+            import warnings
+            warnings.filterwarnings('ignore', message='data discontinuity')
+            with mic.recorder(samplerate=self.RATE, channels=self.CH, blocksize=self.RATE // 5) as rec:
+                while not stop.is_set():
+                    data = rec.record(numframes=self.RATE // 20)
+                    ff.stdin.write((numpy.clip(data, -1, 1) * 32767).astype('<i2').tobytes()); ff.stdin.flush()
+        except ImportError:
+            self.error = 'PC sound needs:  py -m pip install soundcard numpy imageio-ffmpeg'
+        except Exception as e:
+            if not stop.is_set():
+                self.error = 'PC sound: ' + (str(e) or type(e).__name__)
+        finally:
+            try:
+                ff.stdin.close()
+            except Exception:
+                pass
+
+    async def run(self):
+        import threading
+        stop, ff = threading.Event(), None
+        try:
+            try:
+                import imageio_ffmpeg
+                exe = imageio_ffmpeg.get_ffmpeg_exe()
+            except Exception:
+                self.error = 'PC sound needs:  py -m pip install soundcard numpy imageio-ffmpeg'
+                print(' ', self.error)
+                return
+            ff = subprocess.Popen([exe, '-loglevel', 'error', '-f', 's16le', '-ar', str(self.RATE), '-ac', str(self.CH), '-i', 'pipe:0',
+                                   '-c:a', 'libmp3lame', '-b:a', '128k', '-f', 'mp3', '-flush_packets', '1', 'pipe:1'],
+                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            threading.Thread(target=self.capture, args=(ff, stop), daemon=True).start()
+            while True:
+                chunk = await asyncio.to_thread(ff.stdout.read1, 4096)
+                if not chunk:
+                    break
+                for q in list(self.listeners):
+                    if q.qsize() > 200:   # a phone that stopped reading
+                        self.listeners.discard(q); q.put_nowait(None)
+                    else:
+                        q.put_nowait(chunk)
+        except asyncio.CancelledError:
+            pass
+        except Exception as e:
+            self.error = self.error or 'PC sound: ' + (str(e) or type(e).__name__)
+        finally:
+            stop.set()
+            if ff and ff.poll() is None:
+                ff.kill()
+            if self.error:
+                print(' ', self.error)
+            for q in list(self.listeners):
+                q.put_nowait(None)
+            self.listeners.clear()
 
 
 # ---------- Identify: a big number on each monitor ----------

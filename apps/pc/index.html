@@ -946,6 +946,14 @@ dialog.sheet.dropdown::backdrop { background: rgba(20, 17, 12, .35); }
       color: var(--text-dim); font-size: var(--fs-sm); background: rgba(3,7,3,.82); border-radius: var(--radius-sm); pointer-events: none; }
     .ls-msg.warn { color: var(--amber); }
     .ls-msg[hidden] { display: none; }
+    .ls-tr { position: absolute; top: 10px; right: 12px; z-index: 2; display: flex; gap: 8px; }
+    .ls-tr .ls-pill { position: static; }
+    .ls-ic { width: 36px; padding: 0; justify-content: center; }
+    .ls-ic .off { display: none; } .ls-ic[aria-pressed="false"] .on { display: none; } .ls-ic[aria-pressed="false"] .off { display: inline; }
+    #ls-snd[aria-pressed="false"] { color: var(--text-dim); }
+    .ls-tv[hidden] { display: none; }
+    /* Full screen live view (2026-12): the picture covers the whole phone; in phosphor.os the OS lifts its screen over the case */
+    html.pc-full .ls-box { position: fixed; inset: 0; z-index: 9000; background: #000; }
     #live-view .vk { padding: var(--sp-2) var(--sp-3) var(--sp-3); }
     #pc-kb { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; font-size: 16px; resize: none; caret-color: transparent; background: transparent; color: transparent; }
 
@@ -1000,7 +1008,7 @@ html.os-embed .os-path-cmd svg { width: 12px; height: 12px; }
   <main class="app">
     <header class="app-header">
       <h1 class="app-title" data-view-title>PC Remote</h1>
-      <span class="app-meta">v1.10</span>
+      <span class="app-meta">v1.11</span>
     </header>
     <div class="screen">
       <canvas class="rain" aria-hidden="true" hidden></canvas>
@@ -1160,6 +1168,12 @@ html.os-embed .os-path-cmd svg { width: 12px; height: 12px; }
           <span class="ls-cur" id="ls-cur" hidden></span>
           <span class="ls-msg" id="ls-msg">Getting the first picture…</span>
           <button class="ls-pill" id="ls-pill" aria-expanded="false" aria-controls="ls-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M3 4h18v12H3zM9 20h6M12 16v4"/></svg><span id="ls-pill-t">1</span></button>
+          <div class="ls-tr">
+            <button class="ls-pill ls-tv" id="ls-tv" hidden></button>
+            <button class="ls-pill ls-ic" id="ls-snd" aria-pressed="true" aria-label="PC sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg></button>
+            <button class="ls-pill ls-ic" id="ls-full" aria-pressed="false" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path class="on" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="off" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
+          </div>
+          <audio id="ls-audio" playsinline preload="none"></audio>
           <div class="ls-menu" id="ls-menu" hidden>
             <p class="label">Monitor</p>
             <div class="mons" id="ls-mons"></div>
@@ -1211,7 +1225,7 @@ html.os-embed .os-path-cmd svg { width: 12px; height: 12px; }
         <div class="menu-group">
           <span class="label">About</span>
           <div class="menu">
-            <a class="menu-item" href="#/settings/about"><span class="mi-label">About</span><span class="mi-value">v1.10</span></a>
+            <a class="menu-item" href="#/settings/about"><span class="mi-label">About</span><span class="mi-value">v1.11</span></a>
           </div>
         </div>
       </section>
@@ -2297,7 +2311,7 @@ PH.init({ speed: 'normal', natural: true, browser: 'auto' });
       liveShown = liveMon; clearPics(); vz = 1; vfx = vfy = 0.5;
       if (blobs[liveMon]) { showBlob(blobs[liveMon], null, liveMon); liveMsg(''); } else if (!liveOff) liveMsg('Getting the first picture…');
     }
-    monButtons($('#ls-mons'), { here: liveMon, label: false, pick: n => { liveMon = n; save('live', n); curAt = ''; renderLive(); if (streaming) startStream(); } });
+    monButtons($('#ls-mons'), { here: liveMon, label: false, pick: n => { liveMon = n; save('live', n); curAt = ''; renderLive(); if (streaming) startStream(); tvBtn(); } });
     const sw = $('#ls-swap'); sw.textContent = '';
     list.filter(x => x.n !== liveMon).forEach(x => {
       const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Swap with ' + x.n;
@@ -2465,6 +2479,64 @@ PH.init({ speed: 'normal', natural: true, browser: 'auto' });
     placeVk(); renderKb();
     if (dragging && r !== '/pad') { setDrag(false); push({ up: 'left' }); }
   }
+  /* ---- Live view extras (2026-12): the PC's sound, full screen, and the living room TV's Phosphor TV ⇄ desktop switch ---- */
+  const osWin = (() => { try { return window.parent !== window ? window.parent.PhosphorOS : null; } catch { return null; } })();
+  const aud = $('#ls-audio');
+  let sndOn = load('snd', true), sndTried = false;
+  function sndBtn() { $('#ls-snd').setAttribute('aria-pressed', String(sndOn)); }
+  function sndStart() {
+    if (!sndOn || route() !== '/windows/live' || document.hidden || !ready()) return;
+    if (info && info.audio === false) return;
+    if (!info || !info.audio) { if (!sndTried) { sndTried = true; PH.toast('For PC sound here, download the new pc_control.py into the relay folder, then restart the relay.', 'warn'); } return; }
+    if (!aud.getAttribute('src')) aud.src = link.url + '/pc/audio?key=' + encodeURIComponent(link.key) + '&t=' + Date.now();
+    aud.play().catch(() => {});   // iOS needs a tap first: the next touch on the picture starts it
+  }
+  function sndStop() { if (!aud.getAttribute('src')) return; aud.pause(); aud.removeAttribute('src'); aud.load(); }
+  aud.addEventListener('error', () => { if (!aud.getAttribute('src')) return; sndStop();
+    if (!sndTried) { sndTried = true; PH.toast('PC sound didn\'t start. On the PC run:  py -m pip install soundcard numpy imageio-ffmpeg  then restart the relay.', 'warn'); } });
+  // Stay close to live: if the phone has buffered more than 2 s, skip ahead
+  aud.addEventListener('timeupdate', () => { const b = aud.buffered; if (b.length) { const end = b.end(b.length - 1); if (end - aud.currentTime > 2) aud.currentTime = end - 0.4; } });
+  $('#ls-snd').addEventListener('click', () => { sndOn = !sndOn; save('snd', sndOn); sndBtn(); if (sndOn) sndStart(); else sndStop(); });
+  box.addEventListener('touchstart', () => { if (sndOn && aud.paused) sndStart(); }, { passive: true });
+
+  let lvFull = false;
+  function setFull(on) {
+    lvFull = on; document.documentElement.classList.toggle('pc-full', on); $('#ls-full').setAttribute('aria-pressed', String(on));
+    $('#ls-full').setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen');
+    try { osWin && osWin.setFull && osWin.setFull(on); } catch {}
+    setTimeout(() => dispatchEvent(new Event('resize')), 80);
+  }
+  $('#ls-full').addEventListener('click', () => setFull(!lvFull));
+
+  // The living room TV is one of the PC's monitors: one tap swaps it between Phosphor TV and the plain desktop
+  let lr = null, lrAt = 0;
+  async function tvState(force) {
+    if (!force && Date.now() - lrAt < 30000) return lr;
+    try { const d = await call('/tv?room=pc', null, 20000); lr = d.pc && d.pc.monitor ? { mon: d.pc.monitor, on: !!(d.tv ? d.tv.on : d.on) } : null; }
+    catch { lr = null; }
+    lrAt = Date.now(); return lr;
+  }
+  async function tvBtn(force) {
+    const b = $('#ls-tv'), s = await tvState(force);
+    b.hidden = !s || s.mon !== liveMon || route() !== '/windows/live';
+    if (s) b.textContent = s.on ? 'Show desktop' : 'Phosphor TV';
+  }
+  $('#ls-tv').addEventListener('click', () => busy($('#ls-tv'), async () => {
+    const s = await tvState(true); if (!s) return;
+    await call(s.on ? '/tv/stop' : '/tv/start', { room: 'pc' }, 20000);
+    lr = { ...s, on: !s.on }; lrAt = Date.now(); tvBtn();
+  }));
+  for (const el of [$('#ls-tv'), $('#ls-snd'), $('#ls-full')]) el.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
+
+  function liveExtras() {
+    const live = route() === '/windows/live';
+    if (live) { sndBtn(); sndStart(); tvBtn(); } else { sndStop(); if (lvFull) setFull(false); $('#ls-tv').hidden = true; }
+    if (document.hidden) sndStop();
+  }
+  PH.on('route', liveExtras);
+  document.addEventListener('visibilitychange', liveExtras);
+  window.osBeforeClose = () => { sndStop(); if (lvFull) setFull(false); };
+
   PH.on('route', sync);
   document.addEventListener('visibilitychange', sync);
   addEventListener('online', sync);
