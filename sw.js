@@ -1,12 +1,12 @@
 /* Phosphor OS service worker: caches the app shell so it runs offline.
    Bump CACHE whenever any file changes so installed apps pick up the update. */
 const PREFIX = 'phosphor-os-';   // every tool shares bgriffie.github.io, so only touch our own caches
-const CACHE = PREFIX + 'v123';
+const CACHE = PREFIX + 'v124';
 const ASSETS = ['./', './index.html', './manifest.json', './apple-touch-icon.png', './icon-192.png', './icon-512.png',
   './apps/arcade/', './apps/workout/', './apps/kitchen/', './apps/lights/', './apps/pc/', './apps/tv/', './apps/watch/', './apps/home/', './apps/chores/'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
