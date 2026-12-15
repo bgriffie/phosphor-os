@@ -3121,11 +3121,11 @@ PH.init({ walls: 'half', furn: 'off', labels: false, view: '3d', live: true, sun
   /* ---------- Live PC monitors ----------
      A monitor on the map shows that PC monitor live, streamed the way the PC app's live view is (pc_control.py on the
      relay: /pc/ws, a JSON "frame" line then the picture, each acked), small (640 px wide), while the map is open. */
-  let pcAudio;   // GET /pc says audio: true once the relay can play the PC's sound
+  let pcAudio, pcAudiows;   // GET /pc says audio: true once the relay can play the PC's sound
   let pcMons = load('pc-mons', null), pcLive = {}, monQs = {}, pcBack = 0;   // pcBack: don't retry the stream before this
   async function refreshPCMons() {
     if (!ready()) return;
-    try { const d = await call('/pc'); pcCrop = !!d.crop; pcAudio = !!d.audio; pcMons = d.monitors || []; save('pc-mons', pcMons); monCache.clear(); }
+    try { const d = await call('/pc'); pcCrop = !!d.crop; pcAudio = !!d.audio; pcAudiows = !!d.audiows; pcMons = d.monitors || []; save('pc-mons', pcMons); monCache.clear(); }
     catch (e) { if (e.missing) pcMons = []; }
     if (route() === '/place') renderPlace();
     req();
@@ -3233,21 +3233,49 @@ PH.init({ walls: 'half', furn: 'off', labels: false, view: '3d', live: true, sun
   const osWin = (() => { try { return window.parent !== window ? window.parent.PhosphorOS : null; } catch { return null; } })();
   const aud = $('#pcv-audio');
   let sndOn = load('snd', true), sndTold = false, pcFull = false;
+  // Low-delay PC sound (relay /pc/audiows): raw 24 kHz stereo PCM played at once with Web Audio, about 0.1 s behind the PC
+  const pcm = (() => {
+    let ctx = null, ws = null, at = 0;
+    function unlock() {   // must run inside a tap on iOS
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+      try { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); if (ctx.state !== 'running') ctx.resume().catch(() => {}); } catch {}
+    }
+    function start(url, onErr) {
+      unlock(); if (ws || !ctx) return;
+      ws = new WebSocket(url); ws.binaryType = 'arraybuffer';
+      ws.onmessage = e => {
+        if (typeof e.data === 'string') { onErr(e.data); return; }
+        if (ctx.state !== 'running') return;
+        const s = new Int16Array(e.data), n = s.length >> 1; if (!n) return;
+        const now = ctx.currentTime;
+        if (at > now + 0.25) return;            // fell behind: drop this piece rather than add delay
+        if (at < now + 0.02) at = now + 0.06;   // a gap: restart with a small cushion
+        const buf = ctx.createBuffer(2, n, 24000), L = buf.getChannelData(0), R = buf.getChannelData(1);
+        for (let i = 0; i < n; i++) { L[i] = s[2 * i] / 32768; R[i] = s[2 * i + 1] / 32768; }
+        const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start(at); at += buf.duration;
+      };
+      ws.onclose = () => { ws = null; };
+    }
+    function stop() { if (ws) { ws.onclose = null; ws.close(); ws = null; } }
+    return { unlock, start, stop };
+  })();
   function sndStart() {
     $('#pcv-snd').setAttribute('aria-pressed', String(sndOn));
     if (!sndOn || route() !== '/pc' || document.hidden || !ready()) return;
     if (pcAudio === undefined) { refreshPCMons().then(() => { if (pcAudio !== undefined) sndStart(); }); return; }
     if (!pcAudio) { if (!sndTold) { sndTold = true; PH.toast('For PC sound here, download the new pc_control.py into the relay folder, then restart the relay.', 'warn'); } return; }
+    if (pcAudiows) { pcm.start(link.url.replace(/^http/, 'ws') + '/pc/audiows?key=' + encodeURIComponent(link.key), m => { if (!sndTold) { sndTold = true; PH.toast(m, 'warn'); } }); return; }
     if (!aud.getAttribute('src')) aud.src = link.url + '/pc/audio?key=' + encodeURIComponent(link.key) + '&t=' + Date.now();
     aud.play().catch(() => {});   // iOS needs a tap first: the next touch on the picture starts it
   }
-  function sndStop() { if (!aud.getAttribute('src')) return; aud.pause(); aud.removeAttribute('src'); aud.load(); }
+  function sndStop() { pcm.stop(); if (!aud.getAttribute('src')) return; aud.pause(); aud.removeAttribute('src'); aud.load(); }
   aud.addEventListener('error', () => { if (!aud.getAttribute('src')) return; sndStop();
     if (!sndTold) { sndTold = true; PH.toast('PC sound didn\'t start. On the PC run:  py -m pip install soundcard numpy imageio-ffmpeg  then restart the relay.', 'warn'); } });
   // stay close to live: more than 2 s buffered, skip ahead
   aud.addEventListener('timeupdate', () => { const b = aud.buffered; if (!b.length) return; const lag = b.end(b.length - 1) - aud.currentTime; aud.playbackRate = lag > 1.5 ? 1.05 : 1; });
-  $('#pcv-snd').addEventListener('click', () => { sndOn = !sndOn; save('snd', sndOn); if (sndOn) sndStart(); else { sndStop(); $('#pcv-snd').setAttribute('aria-pressed', 'false'); } });
+  $('#pcv-snd').addEventListener('click', () => { sndOn = !sndOn; save('snd', sndOn); if (sndOn) { pcm.unlock(); sndStart(); } else { sndStop(); $('#pcv-snd').setAttribute('aria-pressed', 'false'); } });
   $('#pcv-wrap').addEventListener('pointerdown', () => { if (sndOn && aud.paused) sndStart(); });
+  $('#pcv-wrap').addEventListener('touchend', () => { if (sndOn) { pcm.unlock(); sndStart(); } }, { passive: true });
   function setFull(on) {
     pcFull = on; document.documentElement.classList.toggle('pc-full', on);
     const b = $('#pcv-full'); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen');

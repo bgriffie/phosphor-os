@@ -520,7 +520,7 @@ def setup(app, demo=False):
         return {k: m[k] for k in ('n', 'x', 'y', 'w', 'h', 'primary')}
 
     async def info(request):
-        return web.json_response({'ok': True, 'demo': pc.fake, 'live': True, 'stream': True, 'crop': True, 'audio': True, 'monitors': [public(m) for m in pc.monitors()],
+        return web.json_response({'ok': True, 'demo': pc.fake, 'live': True, 'stream': True, 'crop': True, 'audio': True, 'audiows': True, 'monitors': [public(m) for m in pc.monitors()],
                                   'browsers': sorted(find_browsers()) if not pc.fake else ['chrome', 'edge']})
 
     async def windows(request):
@@ -656,7 +656,37 @@ def setup(app, demo=False):
             snd.leave(q)
         return r
 
-    app.add_routes([web.get('/pc/audio', audio), web.get('/pc', info), web.get('/pc/windows', windows), web.post('/pc/input', input_),
+    pcm = PcPcm(pc.fake)
+
+    async def audiows(request):
+        """Low-delay PC sound: binary WebSocket messages of 24 kHz stereo s16le PCM."""
+        sock = web.WebSocketResponse(heartbeat=20, max_msg_size=1 << 16)
+        await sock.prepare(request)
+        q = pcm.join()
+        reader = asyncio.ensure_future(sock.receive())
+        try:
+            while not sock.closed:
+                get = asyncio.ensure_future(q.get())
+                done, _ = await asyncio.wait({get, reader}, return_when=asyncio.FIRST_COMPLETED)
+                if reader in done:
+                    get.cancel()
+                    break
+                b = get.result()
+                if b is None:
+                    if pcm.error:
+                        await sock.send_str(pcm.error)
+                    break
+                await sock.send_bytes(b)
+        except (ConnectionResetError, ConnectionAbortedError, asyncio.CancelledError):
+            pass
+        finally:
+            reader.cancel()
+            pcm.leave(q)
+            if not sock.closed:
+                await sock.close()
+        return sock
+
+    app.add_routes([web.get('/pc/audiows', audiows), web.get('/pc/audio', audio), web.get('/pc', info), web.get('/pc/windows', windows), web.post('/pc/input', input_),
                     web.post('/pc/open', open_), web.post('/pc/window', window), web.post('/pc/identify', identify), web.get('/pc/shot', shot),
                     web.get('/pc/ws', ws)])
     n = len(pc.monitors())
@@ -764,6 +794,76 @@ class PcSound:
             for q in list(self.listeners):
                 q.put_nowait(None)
             self.listeners.clear()
+
+
+class PcPcm:
+    """Low-delay PC sound for the live view: raw 24 kHz stereo 16-bit PCM in 20 ms pieces over a WebSocket
+    (/pc/audiows). The phone plays them straight away with Web Audio, so there is no player buffer to wait for."""
+    RATE, CH = 48000, 2
+
+    def __init__(self, demo=False):
+        self.demo, self.error, self.listeners, self.stop, self.loop = demo, '', set(), None, None
+
+    def _send(self, b):
+        for q in list(self.listeners):
+            if q.qsize() > 25:      # phone fell behind: drop old sound rather than add delay
+                try:
+                    while q.qsize() > 5:
+                        q.get_nowait()
+                except Exception:
+                    pass
+            q.put_nowait(b)
+
+    def capture(self, stop):
+        try:
+            if self.demo:
+                import math
+                n, t0 = 0, time.time()
+                while not stop.is_set():
+                    b = b''.join(struct.pack('<hh', v, v) for v in (int(2000 * math.sin(2 * math.pi * 440 * (n * 480 + i) / 24000)) for i in range(480)))
+                    self.loop.call_soon_threadsafe(self._send, b); n += 1
+                    time.sleep(max(0, t0 + n * .02 - time.time()))
+                return
+            if os.name == 'nt':
+                import ctypes
+                ctypes.windll.ole32.CoInitializeEx(None, 0)
+            import soundcard, numpy, warnings
+            warnings.filterwarnings('ignore', message='data discontinuity')
+            sp = soundcard.default_speaker()
+            mic = soundcard.get_microphone(id=sp.id, include_loopback=True)
+            print(f'PC control: sending "{sp.name}" to the phone (low delay).')
+            with mic.recorder(samplerate=self.RATE, channels=self.CH, blocksize=self.RATE // 100) as rec:
+                while not stop.is_set():
+                    d = rec.record(numframes=self.RATE // 50)
+                    d = d[: len(d) // 2 * 2].reshape(-1, 2, self.CH).mean(axis=1)   # 48 kHz -> 24 kHz
+                    b = (numpy.clip(d, -1, 1) * 32767).astype('<i2').tobytes()
+                    self.loop.call_soon_threadsafe(self._send, b)
+        except ImportError:
+            self.error = 'PC sound needs:  py -m pip install soundcard numpy'
+        except Exception as e:
+            if not stop.is_set():
+                self.error = 'PC sound: ' + (str(e) or type(e).__name__)
+        finally:
+            if self.error:
+                print(' ', self.error)
+            if not stop.is_set():   # ended by an error, not by the last phone leaving: tell the phones
+                stop.set()
+                for q in list(self.listeners):
+                    self.loop.call_soon_threadsafe(q.put_nowait, None)
+
+    def join(self):
+        import threading
+        q = asyncio.Queue()
+        self.listeners.add(q)
+        if not self.stop or self.stop.is_set():
+            self.error, self.loop, self.stop = '', asyncio.get_running_loop(), threading.Event()
+            threading.Thread(target=self.capture, args=(self.stop,), daemon=True).start()
+        return q
+
+    def leave(self, q):
+        self.listeners.discard(q)
+        if not self.listeners and self.stop:
+            self.stop.set()
 
 
 # ---------- Identify: a big number on each monitor ----------
